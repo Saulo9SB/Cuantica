@@ -5,17 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QuantumLab ES · Curso de Computación Cuántica del 1 al 100</title>
   <meta name="description" content="Curso completo de computación cuántica en español: qubits, compuertas, circuitos, algoritmos, criptografía y laboratorios interactivos.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛️</text></svg>">
+  <meta name="theme-color" content="#090b17">
+  <link rel="canonical" href="https://saulo9sb.github.io/Cuantica/">
+  <!-- Vista previa al compartir el enlace (WhatsApp, LinkedIn, X…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="QuantumLab ES">
+  <meta property="og:title" content="QuantumLab ES · Curso de Computación Cuántica del 1 al 100">
+  <meta property="og:description" content="Aprende computación cuántica en español programando: 67 lecciones, compositor de circuitos, laboratorios, retos y criptografía post-cuántica. Gratis y sin instalar nada.">
+  <meta property="og:url" content="https://saulo9sb.github.io/Cuantica/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <!-- Aplica el tema guardado antes de pintar, para evitar el parpadeo del tema oscuro al usar el claro -->
+  <script>try { var t = localStorage.getItem('qlab-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#view">Saltar al contenido</a>
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#/">
         <svg class="brand-logo" viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle cx="20" cy="20" r="17" fill="none" stroke="url(#lg)" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="17" ry="6" fill="none" stroke="url(#lg)" stroke-width="1.5" opacity=".7"/><line x1="20" y1="20" x2="29" y2="8" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round"/><circle cx="29" cy="8" r="3" fill="#f472b6"/></svg>
         <div>QuantumLab ES<small>CURSO DEL 1 AL 100</small></div>
       </a>
-      <nav class="nav">
+      <nav class="nav" aria-label="Secciones del curso">
         <div class="nav-section">Aprender</div>
         <a href="#/"><span class="ico">🏠</span>Inicio</a>
         <a href="#/modulos"><span class="ico">🗺️</span>Ruta de aprendizaje<span class="badge" id="modCount"></span></a>
@@ -39,11 +54,13 @@
       </nav>
     </aside>
 
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
     <div class="main">
       <header class="topbar">
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menú">☰</button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div class="search">
-          <input id="searchInput" type="text" placeholder="Buscar lecciones, compuertas, conceptos…" autocomplete="off">
+          <input id="searchInput" type="text" role="searchbox" aria-label="Buscar en el curso" placeholder="Buscar lecciones, compuertas, conceptos… (atajo: /)" autocomplete="off">
           <div class="search-results" id="searchResults"></div>
         </div>
         <a class="level-chip" id="levelChip" href="#/progreso">
@@ -53,7 +70,7 @@
         </a>
         <button class="icon-btn" id="themeBtn" aria-label="Cambiar tema" title="Tema claro/oscuro">◐</button>
       </header>
-      <main id="view" class="content"></main>
+      <main id="view" class="content" tabindex="-1"></main>
     </div>
   </div>
 

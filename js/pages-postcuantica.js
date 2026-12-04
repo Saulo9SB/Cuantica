@@ -199,7 +199,7 @@
         out.innerHTML = (full
           ? `<p class="small">Eva probó los <b>${r.total.toLocaleString('es')}</b> secretos posibles en ${(r.ms / 1000).toFixed(2)} s y se quedó con los que dejan errores entre −${k.B} y ${k.B}: ${r.found.length === 1 && ok ? '<b>encontró el secreto</b>' : r.found.length ? `<b>${r.found.length} candidatos</b>${ok ? ', entre ellos el de verdad' : ''}` : 'ninguno'}. Con n tan pequeño, la fuerza bruta funciona.</p>`
           : `<p class="small">Con n = ${k.n} hay ${Math.pow(97, k.n).toLocaleString('es')} secretos posibles: Eva probó ${r.tried.toLocaleString('es')} para medir su velocidad y paró.</p>`) +
-          `<table class="small"><tr><th>Tamaño</th><th>Secretos posibles</th><th>Tiempo a tu velocidad (${Math.round(rate).toLocaleString('es')} por segundo)</th></tr>${rows.map(([a, b, c, cur]) => `<tr${cur ? ' class="hl"' : ''}><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join('')}</table>` +
+          `<div class="table-wrap"><table class="small"><tr><th>Tamaño</th><th>Secretos posibles</th><th>Tiempo a tu velocidad (${Math.round(rate).toLocaleString('es')} por segundo)</th></tr>${rows.map(([a, b, c, cur]) => `<tr${cur ? ' class="hl"' : ''}><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join('')}</table></div>` +
           box('info', 'Los atacantes reales no prueban uno a uno', 'Usan <b>reducción de retículos</b> (algoritmos como BKZ), mucho mejores que la fuerza bruta. Aun así, para ML-KEM-768 el mejor ataque conocido cuesta tanto como romper AES-192 (categoría 3 del NIST). El atajo cuántico que encontró Anthropic en 2026 es teórico y solo gana con tamaños mucho mayores que los que se usan.');
       }, 30);
     };

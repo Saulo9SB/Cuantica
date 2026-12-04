@@ -76,6 +76,22 @@
   }
   const view = () => $('#view');
 
+  // Título de la pestaña según la página (historial, marcadores y pestañas más claros)
+  const BASE_TITLE = 'QuantumLab ES';
+  function updateTitle() {
+    const h = $('#view h1') || $('#view h2');
+    const t = h ? h.textContent.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim() : '';
+    document.title = t && location.hash.replace(/^#\/?/, '') ? `${t} · ${BASE_TITLE}` : `${BASE_TITLE} · Curso de Computación Cuántica del 1 al 100`;
+  }
+
+  // Menú lateral en móvil: botón, fondo oscuro y tecla Escape
+  function setSidebar(open) {
+    const sb = $('#sidebar'), bd = $('#sidebarBackdrop'), btn = $('#menuBtn');
+    sb.classList.toggle('open', open);
+    if (bd) bd.hidden = !open;
+    if (btn) { btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú'); }
+  }
+
   function route() {
     if (QC._skipHash && location.hash === QC._skipHash) { QC._skipHash = null; return; }
     QC._skipHash = null;
@@ -84,8 +100,18 @@
     const el = view();
     el.className = 'content fade-in';
     window.scrollTo(0, 0);
-    $$('.nav a').forEach((x) => x.classList.toggle('active', ('#/' + parts.slice(0, 1).join('/')) === x.getAttribute('href') || (!a && x.getAttribute('href') === '#/')));
-    $('#sidebar').classList.remove('open');
+    // Marca en el menú la entrada más específica: la ruta exacta (#/lab/compositor), su sección (#/glosario)
+    // o la página padre (una lección → Ruta de aprendizaje, un laboratorio → Laboratorios, un test → Tests)
+    const PARENT = { m: '#/modulos', lab: '#/labs', test: '#/tests' };
+    const hrefs = $$('.nav a').map((x) => x.getAttribute('href'));
+    const current = [`#/${parts.slice(0, 2).join('/')}`, `#/${a || ''}`, PARENT[a]].find((h) => h && hrefs.includes(h)) || (!a ? '#/' : null);
+    $$('.nav a').forEach((x) => {
+      const on = x.getAttribute('href') === current;
+      x.classList.toggle('active', on);
+      if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
+    });
+    setSidebar(false);
+    setTimeout(updateTitle, 0);
     try {
       if (!a) return pageHome(el);
       if (a === 'modulos') return pageModules(el);
@@ -399,6 +425,11 @@
       box.innerHTML = res.length ? res.map((r) => `<a href="${r.h}">${esc(r.t)}</a>`).join('') : '<a class="muted">Sin resultados</a>';
       box.classList.add('open');
     });
+    // Enter abre el primer resultado; Escape cierra la lista
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { box.classList.remove('open'); input.value = ''; input.blur(); }
+      if (e.key === 'Enter') { const first = box.querySelector('a[href]'); if (first && box.classList.contains('open')) { location.hash = first.getAttribute('href'); box.classList.remove('open'); input.value = ''; input.blur(); } }
+    });
     box.addEventListener('click', () => { box.classList.remove('open'); input.value = ''; });
     document.addEventListener('click', (e) => { if (!e.target.closest('.search')) box.classList.remove('open'); });
   }
@@ -428,7 +459,15 @@
       document.documentElement.dataset.theme = t; store.setItem('qlab-theme', t);
       dispatchEvent(new Event('themechange'));
     };
-    $('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
+    $('#menuBtn').onclick = () => setSidebar(!$('#sidebar').classList.contains('open'));
+    const bd = $('#sidebarBackdrop'); if (bd) bd.onclick = () => setSidebar(false);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#sidebar').classList.contains('open')) { setSidebar(false); $('#menuBtn').focus(); } });
+    // Atajo: "/" enfoca el buscador (salvo si ya estás escribiendo)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault(); $('#searchInput').focus();
+    });
     $('#modCount').textContent = QC.modules.length;
     $('#labCount').textContent = Object.keys(QC.labs).length;
     $('#exCount').textContent = allExercises().length;
@@ -438,6 +477,13 @@
     renderLevel();
     window.addEventListener('hashchange', route);
     route();
+    registerSW();
+  }
+
+  // App instalable y disponible sin conexión (solo cuando se sirve por http/https, p. ej. GitHub Pages)
+  function registerSW() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
   document.addEventListener('DOMContentLoaded', init);
 })();

@@ -1,0 +1,14 @@
+{
+  "name": "QuantumLab ES · Curso de Computación Cuántica",
+  "short_name": "QuantumLab ES",
+  "description": "Curso de computación cuántica en español con laboratorios interactivos.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b17",
+  "theme_color": "#090b17",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

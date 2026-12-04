@@ -2,6 +2,8 @@
 
 Plataforma de aprendizaje **en español** que lleva desde cero hasta nivel avanzado en computación cuántica, con enfoque en **programación**: qubits, compuertas, cómo se comunican entre sí, algoritmos, criptografía, hardware y carrera profesional.
 
+**🌐 Pruébalo en línea:** <https://saulo9sb.github.io/Cuantica/>
+
 ## Cómo usarlo
 
 **No necesita instalación.** Abre `index.html` con doble clic en Chrome, Edge o Firefox. Funciona sin internet.
@@ -17,7 +19,7 @@ python -m http.server 8000
 
 | Sección | Contenido |
 | --- | --- |
-| 🗺️ Ruta de aprendizaje | 12 módulos, 67 lecciones con analogías, fórmulas, diagramas, código Qiskit/QASM y una pregunta de comprobación en cada lección. Cada lección empieza con un resumen **⚡ En 30 segundos** (idea en lenguaje simple + 3 ideas clave) |
+| 🗺️ Ruta de aprendizaje | 13 módulos, 73 lecciones con analogías, fórmulas, diagramas, código Qiskit/QASM y una pregunta de comprobación en cada lección. Cada lección empieza con un resumen **⚡ En 30 segundos** (idea en lenguaje simple + 3 ideas clave) |
 | ⚛️ Compositor de circuitos | Arrastrar y soltar hasta 5 qubits, controles múltiples, SWAP, medición, vector de estado, fases, esferas de Bloch, *shots*, exportar a Qiskit/OpenQASM y compartir por URL. Pestaña **Paso a paso** (estado tras cada columna, con aviso de entrelazamiento) y pestaña **Matriz U** (matriz unitaria del circuito completo, hasta 3 qubits) |
 | ⌨️ Editor OpenQASM | Ejecuta OpenQASM 2.0 real (measure, reset, if, broadcast, parámetros con `pi`) |
 | 🌐 Esfera de Bloch | Rotaciones animadas en 3D |
@@ -26,7 +28,7 @@ python -m http.server 8000
 | 📡 Teleportación | Protocolo paso a paso con fidelidad |
 | 🔐 Criptografía | SHA-256 propio, efecto avalancha, fuerza bruta vs Grover, Shor de juguete y RSA |
 | 🎲 CHSH | Desigualdad de Bell: 75 % clásico vs 85 % cuántico |
-| ✏️ Ejercicios resueltos | 67 ejercicios por módulo (lápiz y papel, código, compositor y concepto) con pista, solución desplegable, circuito interactivo y filtros. **Todos se corrigen solos**: casillas numéricas que aceptan `0,5`, `1/2`, `50 %`, `√2/2` o `pi/4`; bits; opción múltiple; circuitos (en OpenQASM dentro de la tarjeta o en el compositor, comparando el vector de estado y reglas como "al menos 2 CNOT"); y autoevaluación guiada en el proyecto final. Tras dos fallos ofrece la pista; al acertar abre la solución |
+| ✏️ Ejercicios resueltos | 72 ejercicios por módulo (lápiz y papel, código, compositor y concepto) con pista, solución desplegable, circuito interactivo y filtros. **Todos se corrigen solos**: casillas numéricas que aceptan `0,5`, `1/2`, `50 %`, `√2/2` o `pi/4`; bits; opción múltiple; circuitos (en OpenQASM dentro de la tarjeta o en el compositor, comparando el vector de estado y reglas como "al menos 2 CNOT"); y autoevaluación guiada en el proyecto final. Tras dos fallos ofrece la pista; al acertar abre la solución |
 | 🏆 Retos | 33 retos en 4 tipos, verificados automáticamente: **🎯 Construye el estado** (16), **✂️ Optimiza** (6: el circuito ya funciona, consíguelo con menos compuertas), **🐞 Encuentra el error** (6: arregla un circuito que falla) y **🔧 Hardware real** (5: solo compuertas nativas RZ/√X/X/CNOT o conectividad lineal). El compositor muestra las reglas, cuenta compuertas, limita la paleta y explica qué regla falla |
 | 🔁 Repaso de hoy | Repaso espaciado (cajas de Leitner: hoy, 1, 3, 7, 16 y 35 días). Las preguntas falladas de tests y lecciones, y los términos del glosario marcados como "No lo sabía", vuelven justo antes de olvidarse. Sesiones de 20 tarjetas, racha de días y contador en el menú |
 | 🧭 Prueba de nivel | 14 preguntas (una o dos por módulo, con "No lo sé") que recomiendan por qué módulo empezar; el módulo queda marcado en la ruta |
@@ -40,7 +42,13 @@ python -m http.server 8000
 | ℹ️ Ayuda en cada tarea | Botón **¿Qué tengo que hacer?** en cada laboratorio, reto, ejercicio, test, lección y en el manual: objetivo, pasos con los nombres reales de los botones, cómo saber si lo hiciste bien, consejos, tiempo y XP. Los retos incluyen el desglose del estado objetivo |
 | 💬 Definiciones al pasar el ratón | Las palabras del glosario se subrayan automáticamente en lecciones, ejercicios, ayudas y páginas de Explorar, con una explicación simple y otra técnica |
 
+| 📲 App instalable y sin conexión | En la versión publicada se puede **instalar** como app (menú del navegador → *Instalar*/*Agregar a pantalla de inicio*) y sigue funcionando **sin internet** tras la primera visita |
+| ♿ Accesibilidad | Enlace "Saltar al contenido", menú lateral con fondo y cierre con <kbd>Esc</kbd> en móvil, entrada actual marcada (`aria-current`), foco visible y respeto a "reducir movimiento" |
+| ⌨️ Atajos | <kbd>/</kbd> enfoca el buscador, <kbd>Enter</kbd> abre el primer resultado y <kbd>Esc</kbd> lo cierra. La pestaña del navegador muestra el título de cada página |
+
 ## Ejemplos de Python (Qiskit)
+
+> Las carpetas `ejemplos/` y `tests/` están en `.gitignore`, así que no se publican en este repositorio.
 
 La carpeta [ejemplos/](ejemplos/) tiene scripts listos para ejecutar:
 
@@ -74,6 +82,9 @@ Probados con Qiskit 2.6.3, qiskit-aer 0.17 y PennyLane, sin avisos de obsolescen
 
 ```text
 index.html            Shell de la aplicación (SPA con rutas por hash: #/m/1/l/2, #/lab/compositor…)
+sw.js                 Service worker: caché sin conexión (stale-while-revalidate). Si agregas archivos,
+                      añádelos a ASSETS y sube la versión de CACHE
+manifest.webmanifest  Datos de la app instalable · icon.svg: icono
 css/styles.css        Tema oscuro/claro, responsive
 js/quantum.js         Motor: simulador de vector de estado, parser OpenQASM, exportadores
 js/ui.js              Resaltado de código, matrices, histogramas, esfera de Bloch, circuitos SVG
