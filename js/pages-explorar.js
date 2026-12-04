@@ -11,7 +11,7 @@
   const box = (type, title, body) => `<div class="callout ${type}"><b>${title}</b>${body}</div>`;
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const initials = (n) => n.split(/[\s,]+/).filter((w) => /^[A-ZÁÉÍÓÚ]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
-  const dots = (n, max = 5) => `<span class="dots" aria-label="${n} de ${max}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const dots = (n, max = 5) => `<span class="dots" role="img" aria-label="${n} de ${max}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
   const MADUREZ = ['', 'Exploratorio: solo investigación básica', 'Primeros experimentos y pilotos', 'Prototipos que funcionan en casos reales limitados', 'Productos comerciales disponibles', 'En uso hoy en el mundo real'];
 
   /* ================================================================ Glosario */
@@ -398,7 +398,7 @@ python ejemplos/01_bell.py`, 'bash')}
       <h2>🏅 Insignias <span class="muted small">${got}/${BADGES.length}</span></h2>
       <div class="medals">${BADGES.map(([ic, n, d, ok]) => `<div class="medal ${ok ? 'on' : ''}" tabindex="0" data-tip="${esc(d)}" data-tip-title="${ok ? '✅ Conseguida' : '🔒 Cómo conseguirla'}"><span class="medal-ico">${ok ? ic : '🔒'}</span><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}</div>
       <h2>🪜 Rangos</h2>
-      <div class="card"><div class="ranks">${RANKS.map(([l, n]) => `<div class="row" style="opacity:${lv >= l ? 1 : 0.45}"><span class="check ${lv >= l ? 'done' : ''}">${lv >= l ? '✓' : ''}</span><span>Nivel ${l}: <b>${n}</b></span></div>`).join('')}</div></div>
+      <div class="card"><div class="ranks">${RANKS.map(([l, n]) => `<div class="row${lv >= l ? '' : ' muted'}"><span class="check ${lv >= l ? 'done' : ''}">${lv >= l ? '✓' : ''}</span><span>Nivel ${l}: <b>${n}</b></span></div>`).join('')}</div></div>
       <h2>📦 Módulos</h2>
       <div class="grid g2">${QC.modules.map((m) => { const d = m.lessons.filter((l) => P.lessons[l.id]).length; return `<a class="card" href="#/m/${m.id}" style="padding:14px 18px"><div class="row"><b>${m.icon} ${m.id}. ${esc(m.title)}</b><span class="spacer"></span><span class="small">${d}/${m.lessons.length} · test ${P.quizzes[m.id] != null ? P.quizzes[m.id] + '%' : '—'}</span></div><div class="progress"><i style="width:${(d / m.lessons.length) * 100}%"></i></div></a>`; }).join('')}</div>
       <div class="grid g4" style="margin-top:16px">

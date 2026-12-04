@@ -89,10 +89,10 @@ measure d -> c;               // d1 y d2 vuelven a 0`,
       if (p) { try { initial = decodeURIComponent(escape(atob(p))); if (!/OPENQASM/.test(initial)) initial = H + initial; } catch { /* ignorar */ } }
       root.innerHTML = `<div class="grid g2" style="align-items:start">
         <div class="card">
-          <div class="row" style="margin-bottom:10px"><select id="ex"><option value="">📂 Ejemplos…</option>${Object.keys(EX).map((k) => `<option>${esc(k)}</option>`).join('')}</select>
+          <div class="row" style="margin-bottom:10px"><select id="ex" aria-label="Cargar un programa de ejemplo"><option value="">📂 Ejemplos…</option>${Object.keys(EX).map((k) => `<option>${esc(k)}</option>`).join('')}</select>
           <span class="spacer"></span><label>Shots <input type="number" id="shots" value="1024" min="1" max="20000" style="width:90px"></label>
           <button class="btn btn-primary" id="run">▶ Ejecutar <span class="small" style="opacity:.8">(Ctrl+Enter)</span></button></div>
-          <textarea class="editor" id="src" spellcheck="false">${esc(initial)}</textarea>
+          <textarea class="editor" id="src" spellcheck="false" aria-label="Código OpenQASM 2.0">${esc(initial)}</textarea>
           <details style="margin-top:10px"><summary class="small muted" style="cursor:pointer">📘 Referencia rápida de OpenQASM 2.0</summary>
           <table class="small"><tr><td><code>qreg q[n]; creg c[n];</code></td><td>Registros (puedes declarar varios)</td></tr>
           <tr><td><code>h, x, y, z, s, sdg, t, tdg, sx, id</code></td><td>Compuertas de 1 qubit</td></tr>

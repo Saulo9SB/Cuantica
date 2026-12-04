@@ -27,8 +27,8 @@
           <div class="card"><h3 style="margin-top:0">Compuertas</h3>
             <div class="palette">${['x', 'y', 'z', 'h', 's', 'sdg', 't', 'tdg', 'sx'].map((g) => `<div class="gate ${Q.GATES[g].cat}" data-g="${g}" title="${esc(Q.GATES[g].name)}: ${esc(Q.GATES[g].desc)}">${Q.GATES[g].label}</div>`).join('')}</div>
             <h4>Rotación libre</h4>
-            <div class="row"><select id="rax"><option value="x">RX</option><option value="y">RY</option><option value="z">RZ</option></select>
-            <input type="text" id="rang" value="pi/4" style="width:90px"><button class="btn btn-sm" id="rgo">Aplicar</button></div>
+            <div class="row"><select id="rax" aria-label="Eje de rotación"><option value="x">RX</option><option value="y">RY</option><option value="z">RZ</option></select>
+            <input type="text" id="rang" aria-label="Ángulo de rotación (por ejemplo pi/4)" value="pi/4" style="width:90px"><button class="btn btn-sm" id="rgo">Aplicar</button></div>
             <div class="row" style="margin-top:12px"><button class="btn btn-sm" id="reset">↺ Volver a |0⟩</button><button class="btn btn-sm" id="clrTrail">Borrar estela</button><button class="btn btn-sm" id="meas">📏 Medir</button></div>
           </div>
           <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Estado actual</h3>

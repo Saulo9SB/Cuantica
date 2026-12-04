@@ -66,6 +66,7 @@
   function toast(msg, ms = 2400) {
     const t = document.createElement('div');
     t.className = 'toast';
+    t.setAttribute('role', 'status');
     t.innerHTML = msg;
     document.body.appendChild(t);
     setTimeout(() => t.remove(), ms);
@@ -206,7 +207,7 @@
 
   // ---------- Dibujo de circuitos en SVG ----------
   const CAT = (g) => ({ x: 'pauli', y: 'pauli', z: 'pauli', id: 'pauli', sx: 'pauli', sxdg: 'pauli', h: 'h', s: 'phase', sdg: 'phase', t: 'phase', tdg: 'phase', p: 'phase', rx: 'rot', ry: 'rot', rz: 'rot', u: 'rot', u1: 'phase', u2: 'rot', u3: 'rot', measure: 'meas', reset: 'meas' }[g] || 'rot');
-  const CATCOLOR = { pauli: '#10b981', h: '#ec4899', phase: '#06b6d4', rot: '#f59e0b', meas: '#64748b' };
+  const CATCOLOR = { pauli: '#047857', h: '#ec4899', phase: '#0e7490', rot: '#b45309', meas: '#64748b' };
 
   function circuitSVG(n, ops, { labels = null } = {}) {
     const cols = packOps(ops, n);

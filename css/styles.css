@@ -22,10 +22,10 @@
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
   --sans: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-  --g-pauli: #10b981;
+  --g-pauli: #047857;
   --g-h: #ec4899;
-  --g-phase: #06b6d4;
-  --g-rot: #f59e0b;
+  --g-phase: #0e7490;
+  --g-rot: #b45309;
   --g-ctrl: #a78bfa;
   --g-meas: #64748b;
 }
@@ -36,7 +36,15 @@
   --panel-2: #f1f2fb;
   --border: rgba(40, 40, 110, 0.12);
   --text: #191b33;
-  --muted: #5d6187;
+  --muted: #4f5379;
+  /* En fondo claro, los colores de acento se oscurecen para que el texto se lea (contraste ≥ 4,5:1) */
+  --accent: #6d28d9;
+  --accent-2: #0e7490;
+  --pink: #be185d;
+  --green: #047857;
+  --amber: #b45309;
+  --red: #b91c1c;
+  --blue: #1d4ed8;
   --shadow: 0 8px 24px rgba(30, 30, 80, 0.08);
   --grad-soft: linear-gradient(135deg, rgba(139, 92, 246, 0.10), rgba(34, 211, 238, 0.08));
 }
@@ -200,7 +208,7 @@ a.card:hover { transform: translateY(-3px); border-color: var(--accent); text-de
 .codebox .code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; font-size: 0.75rem; color: #9aa0c7; background: rgba(255, 255, 255, 0.04); border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .codebox pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; color: #e2e5ff; }
 .codebox .copy { background: transparent; border: 1px solid rgba(255, 255, 255, 0.15); color: #c9ccf2; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 0.72rem; }
-.tk-k { color: #c792ea; } .tk-s { color: #c3e88d; } .tk-c { color: #697098; font-style: italic; } .tk-n { color: #f78c6c; } .tk-f { color: #82aaff; } .tk-b { color: #ffcb6b; }
+.tk-k { color: #c792ea; } .tk-s { color: #c3e88d; } .tk-c { color: #8b92bd; font-style: italic; } .tk-n { color: #f78c6c; } .tk-f { color: #82aaff; } .tk-b { color: #ffcb6b; }
 
 /* Tablas */
 table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
@@ -517,7 +525,9 @@ details.ev[open] > summary::after { content: '－'; }
 .xp-row:hover { text-decoration: none; } .xp-row:hover .xp-name { color: var(--accent-2); }
 .xp-bar { height: 14px; border-radius: 7px; background: var(--panel-2); overflow: hidden; } .xp-bar i { display: block; height: 100%; background: var(--grad); }
 .medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.medal { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 14px 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); opacity: 0.55; filter: grayscale(0.7); }
+.medal { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 14px 10px; border-radius: 14px; background: var(--panel); border: 1px dashed var(--border); }
+/* Medalla bloqueada: el icono se atenúa, pero el texto (cómo conseguirla) sigue legible */
+.medal:not(.on) .medal-ico { opacity: 0.4; filter: grayscale(1); }
 .medal.on { opacity: 1; filter: none; border-color: rgba(139, 92, 246, 0.5); background: var(--grad-soft); }
 .medal-ico { font-size: 2rem; } .medal small { color: var(--muted); line-height: 1.3; }
 .ranks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 16px; }
@@ -706,3 +716,10 @@ tr.hl td { background: rgba(139, 92, 246, 0.14); }
   .lesson-body table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
 .nv-legend { margin: 8px 0 12px; padding-left: 18px; } .nv-legend li { margin: 2px 0; }
+/* El código en línea largo se parte en lugar de ensanchar la página en móvil */
+:not(pre) > code { overflow-wrap: anywhere; }
+
+/* Los enlaces dentro de un texto se subrayan: no dependen solo del color para distinguirse */
+.content p a:not(.btn), .content li a:not(.btn), .content td a:not(.btn), .callout a:not(.btn), .ex-q a:not(.btn) {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
+}

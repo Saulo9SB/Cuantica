@@ -136,7 +136,7 @@
                 <span class="small muted">Qubits:</span>
                 <button class="btn btn-sm" id="qMinus" ${goal ? 'disabled' : ''}>−</button><b id="qNum">${st.n}</b><button class="btn btn-sm" id="qPlus" ${goal ? 'disabled' : ''}>+</button>
                 <span class="spacer"></span>
-                <select id="exSel" ${goal ? 'disabled' : ''}><option value="">📂 Ejemplos…</option>${Object.keys(EXAMPLES).map((k) => `<option>${esc(k)}</option>`).join('')}</select>
+                <select id="exSel" aria-label="Cargar un circuito de ejemplo" ${goal ? 'disabled' : ''}><option value="">📂 Ejemplos…</option>${Object.keys(EXAMPLES).map((k) => `<option>${esc(k)}</option>`).join('')}</select>
                 <button class="btn btn-sm" id="undoBtn" title="Ctrl+Z">↶ Deshacer</button>
                 <button class="btn btn-sm" id="clearBtn">🗑 Limpiar</button>
                 <button class="btn btn-sm" id="shareBtn">🔗 Compartir</button>
@@ -153,7 +153,7 @@
               <div id="gateInfo" class="small" style="margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--panel-2)"></div>
             </div>
             <div class="card" style="margin-top:14px;padding:12px 16px">
-              <div class="circuit-wrap"><div id="circuit" style="display:flex"></div></div>
+              <div class="circuit-wrap" tabindex="0" role="region" aria-label="Circuito (desplázate con las flechas si es ancho)"><div id="circuit" style="display:flex"></div></div>
               <div id="warn" class="small" style="color:var(--amber)"></div>
               <p class="small muted" style="margin:6px 0 0">Clic = colocar la compuerta seleccionada · Arrastrar = mover · Clic derecho = borrar · Doble clic en una rotación = cambiar ángulo · Esc = soltar herramienta</p>
             </div>
@@ -274,7 +274,7 @@
 
       function renderCircuit(sv) {
         const n = st.n, CELL = 56;
-        let html = `<div><div class="col-head"></div>${Array.from({ length: n }, (_, q) => `<div class="qlabel">q${q} <span style="opacity:.6;margin-left:4px">|0⟩</span></div>`).join('')}</div>`;
+        let html = `<div><div class="col-head"></div>${Array.from({ length: n }, (_, q) => `<div class="qlabel">q${q} <span style="margin-left:4px">|0⟩</span></div>`).join('')}</div>`;
         const warns = [];
         st.cols.forEach((col, ci) => {
           const ctrls = [], others = [], swaps = [];
