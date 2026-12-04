@@ -105,7 +105,7 @@
         que: 'La Orden Ejecutiva 14412 obliga a las agencias federales a usar intercambio de claves post-cuántico en sus sistemas más sensibles antes del <b>31-dic-2030</b> y autenticación post-cuántica antes del <b>31-dic-2031</b>, y pide que los contratistas cumplan los estándares FIPS post-cuánticos a finales de 2030. Una orden hermana impulsa construir un ordenador cuántico potente.',
         importa: 'Antes la referencia era 2035. Los plazos se acortan porque los datos que se roban hoy podrían descifrarse mañana ("cosechar ahora, descifrar después").',
         ojo: 'Aplica a EE. UU., pero arrastra a proveedores de todo el mundo, incluido México.',
-        lecc: ['🎓 Módulo 13: el trabajo real de una migración', '#/m/13/l/3'],
+        lecc: ['🎓 Módulo 13: cómo lo hacen las grandes empresas', '#/m/13/l/4'],
         fuente: ['Cloudflare (blog sobre la EO 14412)', 'https://blog.cloudflare.com/post-quantum-eo-2026'],
       },
       {

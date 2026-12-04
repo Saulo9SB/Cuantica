@@ -452,12 +452,12 @@ print(backend.name, job.result()[0].data.meas.get_counts())` } },
         pista: 'Suma las dos partes de cada lado. Con X25519 solo, el cliente enviaría 32 bytes.',
         sol: 'Cliente: 32 + 1 184 = <b>1 216 bytes</b>. Servidor: 32 + 1 088 = <b>1 120 bytes</b>. El cliente envía 1 216 / 32 = <b>38 veces</b> más. Por eso el primer mensaje puede no caber en un solo paquete y algunos equipos de red antiguos fallan: hay que probarlo antes de desplegar.' },
       { id: 'e13-4', tipo: 'codigo', nivel: 2, t: 'Tu primer inventario criptográfico',
-        q: 'Ejecuta el escáner de la <a href="#/m/13/l/3">lección 13.3</a>. ¿Qué archivo es más urgente y por qué? ¿Por qué <code>nginx.conf</code> sale como OK aunque contiene «X25519»? ¿Hace falta un ordenador cuántico para romper lo que usa <code>legacy.js</code>? Este fragmento reproduce la clasificación línea a línea.',
+        q: 'Ejecuta el escáner de la <a href="#/m/13/l/6">lección 13.6</a>. ¿Qué archivo es más urgente y por qué? ¿Por qué <code>nginx.conf</code> sale como OK aunque contiene «X25519»? ¿Hace falta un ordenador cuántico para romper lo que usa <code>legacy.js</code>? Este fragmento reproduce la clasificación línea a línea.',
         pista: 'Fíjate en la columna de riesgo: «cosechable» es la palabra clave.',
         sol: '<b>vpn.conf</b> es el más urgente: usa un intercambio de claves Diffie-Hellman clásico (<code>modp2048</code>), y el tráfico de la VPN se puede grabar hoy y descifrar en el futuro. <b>nginx.conf</b> usa <code>X25519MLKEM768</code>, que es híbrido: habría que romper X25519 y ML-KEM a la vez. <b>legacy.js</b> usa MD5, que ya está roto con ordenadores normales: hay que cambiarlo aunque nunca existan ordenadores cuánticos. Reto extra: añade una regla para detectar <code>Ed25519</code> en los archivos <code>.pub</code> de SSH.',
         code: { lang: 'python', src: `import re
 
-# Clasifica una línea de configuración, como hace el escáner de la lección 13.3
+# Clasifica una línea de configuración, como hace el escáner de la lección 13.6
 def riesgo(linea):
     if re.search(r"ML-?KEM|ML-?DSA|SLH-?DSA", linea, re.I):
         return "OK (post-cuántico o híbrido)"
@@ -470,9 +470,21 @@ def riesgo(linea):
 for linea in ["ike=aes256-sha256-modp2048", "ssl_ecdh_curve X25519MLKEM768:X25519;", "createHash('MD5')"]:
     print(f"{linea:<40} → {riesgo(linea)}")` } },
       { id: 'e13-5', tipo: 'concepto', nivel: 2, t: 'Tu plan personal de 12 meses',
-        q: 'Escribe tu propio plan para llegar a especialista en ciberseguridad cuántica, partiendo de tu perfil actual (lección 13.6).',
+        q: 'Escribe tu propio plan para llegar a especialista en ciberseguridad cuántica, partiendo de tu perfil actual (lección 13.11).',
         pista: 'Un buen plan dice de dónde partes, qué estudiarás cada trimestre, qué proyectos publicarás y a qué puestos apuntas.',
         sol: 'Ejemplo (desarrolladora web): <b>Partida</b>: JavaScript y Git, poca criptografía. <b>Meses 1–3</b>: redes, TLS y <i>Cryptography I</i>; proyecto: "HTTPS explicado con Wireshark". <b>Meses 4–6</b>: módulos 1–4, 7 y 8 de este curso; proyecto: BB84 con espía. <b>Meses 7–9</b>: OpenSSL 3.5, TLS híbrido, inventario; proyecto: escáner con salida CBOM. <b>Meses 10–12</b>: plan de migración de una empresa ficticia y contribución a Open Quantum Safe; candidaturas a <i>PQC Engineer</i> y <i>Cryptography Engineer</i>. <b>Constancia</b>: 7 horas por semana y un artículo al mes.' },
+      { id: 'e13-6', tipo: 'concepto', nivel: 1, t: 'Desde cero: ¿qué rompe un ordenador cuántico?',
+        q: 'Para cada algoritmo, decide si un ordenador cuántico grande lo <b>rompe</b> (Shor), lo <b>debilita</b> (Grover, conviene subir el tamaño) o si <b>sigue siendo seguro</b> en la práctica: RSA-2048, ECDSA P-256, AES-128, AES-256 y SHA-256.',
+        pista: 'Shor ataca la criptografía de clave pública (factorizar, logaritmo discreto). Grover solo da una aceleración de raíz cuadrada contra la simétrica y los hashes.',
+        sol: '<b>Rotos</b> por Shor: RSA-2048 y ECDSA P-256 (son de clave pública). <b>Debilitado</b> por Grover: AES-128 (queda en unos 64 bits; pasa a AES-256). <b>Seguros</b>: AES-256 y SHA-256. Repasa la <a href="#/m/13/l/1">lección 13.1</a>.' },
+      { id: 'e13-7', tipo: 'concepto', nivel: 2, t: 'Elige la receta correcta',
+        q: 'Eres responsable de sistemas. Para cada caso, elige la acción correcta para tener protección post-cuántica: (a) una app de iPhone con iOS 26 que usa URLSession; (b) un servidor nginx enlazado con OpenSSL 3.0; (c) la firma de los instaladores de tu software; (d) un servidor con OpenSSH 8.',
+        pista: 'Mira la tabla del inicio de la <a href="#/m/13/l/5">lección 13.5</a>: muchas veces basta con actualizar.',
+        sol: '(a) <b>Nada</b>: iOS 26 anuncia X25519MLKEM768 por defecto en URLSession. (b) <b>Actualizar a OpenSSL 3.5</b> y poner <code>ssl_ecdh_curve X25519MLKEM768:X25519</code>. (c) Crear una <b>clave ML-DSA en un HSM o KMS</b> y firmar con ella. (d) <b>Actualizar a OpenSSH 10</b>, que usa mlkem768x25519-sha256 por defecto.' },
+      { id: 'e13-8', tipo: 'lapiz', nivel: 3, t: 'Avanzado: ¿cuánto pesa una cadena de certificados post-cuántica?',
+        q: 'Un saludo TLS envía 2 certificados (cada uno con una clave pública y una firma) y además una firma del servidor (CertificateVerify). Con <b>ML-DSA-65</b>: clave pública 1 952 B y firma 3 309 B. Con <b>ECDSA P-256</b>: clave 64 B y firma 64 B. Calcula los bytes de claves y firmas en cada caso y cuántas veces más pesa el post-cuántico (redondea).',
+        pista: 'Total = 2 × (clave + firma) + 1 firma extra. Ignora el resto de campos del certificado.',
+        sol: 'ML-DSA-65: 2 × (1 952 + 3 309) + 3 309 = <b>13 831 bytes</b>. ECDSA: 2 × (64 + 64) + 64 = <b>320 bytes</b>. Unas <b>43 veces</b> más. Por eso Google y Cloudflare impulsan los Merkle Tree Certificates (<a href="#/m/13/l/8">lección 13.8</a>).' },
     ] },
   ];
 })();

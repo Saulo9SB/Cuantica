@@ -25,7 +25,7 @@
 <div class="card"><h3>🖥️ 4. Proteger los propios ordenadores cuánticos</h3><p class="small">Ordenadores cuánticos en la nube compartidos por muchos usuarios: aislar sus trabajos, proteger los circuitos (propiedad intelectual) y los resultados. Es un campo de investigación temprano.</p></div>
 </div>
 <h2>¿Por qué ahora?</h2>
-<ul><li>Los plazos ya tienen fecha: el NIST propone dejar RSA y las curvas elípticas obsoletas en <b>2030</b> y prohibirlas en <b>2035</b>; la UE quiere las infraestructuras críticas migradas en 2030.</li>
+<ul><li>Los plazos ya tienen fecha: el NIST (plan definitivo de octubre de 2026) deja RSA y las curvas elípticas obsoletas después de <b>2030</b> y prohibidas después de <b>2035</b>; EE. UU. exige migrar sus sistemas más sensibles para 2030–2031 y la UE quiere las infraestructuras críticas migradas en 2030.</li>
 <li>En diciembre de 2026, una IA de Anthropic encontró un atajo teórico contra la matemática de los nuevos cifrados, y la NSA y ocho grandes tecnológicas pidieron <b>acelerar</b> la migración (te lo explicamos en <a href="#/postcuantica">Criptografía post-cuántica, explicada</a>).</li>
 <li>Migrar una gran organización lleva años, y hay muy poca gente que entienda a la vez de seguridad, de criptografía y de lo cuántico.</li></ul>
 <h2>Los puestos de trabajo</h2>
@@ -215,7 +215,7 @@ ${box('tip', 'Monta tu laboratorio en casa', 'Un servidor nginx compilado con Op
 <tr><td><b>7–9</b><br>Post-cuántica práctica</td><td>Las introducciones de FIPS 203 y 204, OpenSSL 3.5, Open Quantum Safe, TLS y SSH híbridos, inventarios. Libros: <i>Serious Cryptography</i> (2.ª ed., Aumasson) y <i>Real-World Cryptography</i> (Wong).</td><td>Escáner de inventario con salida CBOM + laboratorio de TLS híbrido con medidas</td></tr>
 <tr><td><b>10–12</b><br>Especialización y empleo</td><td>Elige una rama: implementación, PKI, cumplimiento, pentesting o QKD. Contribuye a un proyecto de código abierto y prepara entrevistas.</td><td>Plan de migración completo de una empresa ficticia</td></tr></table>
 <h2>Ideas para tu portafolio</h2>
-<ol><li>🟢 <b>Escáner de inventario criptográfico</b> con salida CycloneDX (amplía el de la lección 13.3).</li>
+<ol><li>🟢 <b>Escáner de inventario criptográfico</b> con salida CycloneDX (amplía el de la lección 13.6).</li>
 <li>🟢 <b>Laboratorio de TLS híbrido</b>: nginx + OpenSSL 3.5, con medidas de tamaño y latencia frente a X25519.</li>
 <li>🟡 <b>LWE o Kyber de juguete</b> desde la especificación, comprobado con los vectores de prueba oficiales.</li>
 <li>🟡 <b>BB84 con ataques</b>: interceptar y reenviar, con estadísticas de la tasa de errores.</li>

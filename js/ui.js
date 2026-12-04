@@ -39,7 +39,7 @@
     const id = 'code' + (++codeId);
     const t = title || { python: 'Python · Qiskit', qasm: 'OpenQASM 2.0', bash: 'Terminal' }[lang] || lang;
     const clean = src.replace(/^\n+|\s+$/g, '');
-    return `<div class="codebox"><div class="code-head"><span>${esc(t)}</span><button class="copy" data-copy="${id}">Copiar</button></div><pre id="${id}">${highlight(clean, lang)}</pre></div>`;
+    return `<div class="codebox"><div class="code-head"><span>${esc(t)}</span><button class="copy" data-copy="${id}">Copiar</button></div><pre id="${id}" tabindex="0" aria-label="Código: ${esc(t)}">${highlight(clean, lang)}</pre></div>`;
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-copy]');

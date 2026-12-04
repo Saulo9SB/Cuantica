@@ -19,8 +19,9 @@ python -m http.server 8000
 
 | Sección | Contenido |
 | --- | --- |
-| 🗺️ Ruta de aprendizaje | 13 módulos, 73 lecciones con analogías, fórmulas, diagramas, código Qiskit/QASM y una pregunta de comprobación en cada lección. Cada lección empieza con un resumen **⚡ En 30 segundos** (idea en lenguaje simple + 3 ideas clave) |
+| 🗺️ Ruta de aprendizaje | 13 módulos, 78 lecciones con analogías, fórmulas, diagramas, código Qiskit/QASM y una pregunta de comprobación en cada lección. Cada lección empieza con un resumen **⚡ En 30 segundos** (idea en lenguaje simple + 3 ideas clave) |
 | ⚛️ Compositor de circuitos | Arrastrar y soltar hasta 5 qubits, controles múltiples, SWAP, medición, vector de estado, fases, esferas de Bloch, *shots*, exportar a Qiskit/OpenQASM y compartir por URL. Pestaña **Paso a paso** (estado tras cada columna, con aviso de entrelazamiento) y pestaña **Matriz U** (matriz unitaria del circuito completo, hasta 3 qubits) |
+| 🛡️ Ciberseguridad cuántica (módulo 13) | Ruta por niveles, solo sobre lo que cambia por la computación cuántica: **Nivel 0** desde cero (qué rompen Shor y Grover), **Nivel 1** los nuevos algoritmos (ML-KEM, ML-DSA, SLH-DSA, híbridos), **Nivel 2** cómo lo hicieron Google, Cloudflare, Apple, Signal, AWS, Microsoft, Meta, OpenSSH y la banca + recetas para agregarlo a sistemas modernos (nginx/OpenSSL 3.5, .NET 10, Java, Go, Python, JavaScript, SSH, AWS KMS, VPN), **Nivel 3** agilidad criptográfica, PKI post-cuántica (Merkle Tree Certificates), firmware y rendimiento, y **Carrera**. Código de Python, Go, Java y JavaScript probado |
 | ⌨️ Editor OpenQASM | Ejecuta OpenQASM 2.0 real (measure, reset, if, broadcast, parámetros con `pi`) |
 | 🌐 Esfera de Bloch | Rotaciones animadas en 3D |
 | 🔎 Grover | Amplitudes, media e iteración óptima |
@@ -28,11 +29,11 @@ python -m http.server 8000
 | 📡 Teleportación | Protocolo paso a paso con fidelidad |
 | 🔐 Criptografía | SHA-256 propio, efecto avalancha, fuerza bruta vs Grover, Shor de juguete y RSA |
 | 🎲 CHSH | Desigualdad de Bell: 75 % clásico vs 85 % cuántico |
-| ✏️ Ejercicios resueltos | 72 ejercicios por módulo (lápiz y papel, código, compositor y concepto) con pista, solución desplegable, circuito interactivo y filtros. **Todos se corrigen solos**: casillas numéricas que aceptan `0,5`, `1/2`, `50 %`, `√2/2` o `pi/4`; bits; opción múltiple; circuitos (en OpenQASM dentro de la tarjeta o en el compositor, comparando el vector de estado y reglas como "al menos 2 CNOT"); y autoevaluación guiada en el proyecto final. Tras dos fallos ofrece la pista; al acertar abre la solución |
+| ✏️ Ejercicios resueltos | 75 ejercicios por módulo (lápiz y papel, código, compositor y concepto) con pista, solución desplegable, circuito interactivo y filtros. **Todos se corrigen solos**: casillas numéricas que aceptan `0,5`, `1/2`, `50 %`, `√2/2` o `pi/4`; bits; opción múltiple; circuitos (en OpenQASM dentro de la tarjeta o en el compositor, comparando el vector de estado y reglas como "al menos 2 CNOT"); y autoevaluación guiada en el proyecto final. Tras dos fallos ofrece la pista; al acertar abre la solución |
 | 🏆 Retos | 33 retos en 4 tipos, verificados automáticamente: **🎯 Construye el estado** (16), **✂️ Optimiza** (6: el circuito ya funciona, consíguelo con menos compuertas), **🐞 Encuentra el error** (6: arregla un circuito que falla) y **🔧 Hardware real** (5: solo compuertas nativas RZ/√X/X/CNOT o conectividad lineal). El compositor muestra las reglas, cuenta compuertas, limita la paleta y explica qué regla falla |
 | 🔁 Repaso de hoy | Repaso espaciado (cajas de Leitner: hoy, 1, 3, 7, 16 y 35 días). Las preguntas falladas de tests y lecciones, y los términos del glosario marcados como "No lo sabía", vuelven justo antes de olvidarse. Sesiones de 20 tarjetas, racha de días y contador en el menú |
 | 🧭 Prueba de nivel | 14 preguntas (una o dos por módulo, con "No lo sé") que recomiendan por qué módulo empezar; el módulo queda marcado en la ruta |
-| 📝 Tests | 133 preguntas con explicación + examen final aleatorio |
+| 📝 Tests | 150 preguntas con explicación + examen final aleatorio |
 | 📐 Manual de compuertas | De cero a profesional en 6 pestañas: qué es una compuerta, 15 fichas de 1 qubit y 10 de varios qubits (explicación simple, analogía, matriz, Bloch, tabla de verdad, probador interactivo, errores típicos, código en Qiskit/QASM/Cirq/PennyLane), medición y control, 17 identidades verificadas en vivo, Clifford + T, compuertas nativas y chuleta imprimible |
 | 📚 Glosario | 112 términos español/inglés, cada uno explicado **en simple** y **técnico**, 9 categorías, índice A–Z y tarjetas de repaso |
 | 📰 Novedades 2026 | 12 noticias del año explicadas con el curso (qué pasó, por qué importa, qué mirar con lupa y qué lección lo explica), filtrables por tema; gráfica de cuántos qubits hacen falta para romper RSA-2048 (2012→2026) y mini test de 5 preguntas. Revisado el 4-dic-2026 |

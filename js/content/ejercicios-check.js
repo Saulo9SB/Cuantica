@@ -174,6 +174,15 @@
       { p: '¿Qué archivo es más urgente?', o: ['vpn.conf: intercambio de claves clásico que se puede cosechar', 'backup.sh: usa AES-256', 'nginx.conf: menciona X25519'], a: 0 },
       { p: '¿Por qué nginx.conf sale como OK?', o: ['Porque X25519MLKEM768 es híbrido: hay que romper los dos', 'Porque nginx no cifra nada', 'Porque el escáner no lee archivos .conf'], a: 0 },
       { p: '¿Hace falta un ordenador cuántico para romper MD5 (legacy.js)?', o: ['No: MD5 ya está roto con ordenadores normales', 'Sí: solo Shor lo rompe', 'MD5 es post-cuántico'], a: 0 }] },
+    'e13-6': { preguntas: [
+      ['RSA-2048', 0], ['ECDSA P-256', 0], ['AES-128', 1], ['AES-256', 2], ['SHA-256', 2],
+    ].map(([p, a]) => ({ p, o: ['Roto (Shor)', 'Debilitado (Grover)', 'Sigue seguro'], a })) },
+    'e13-7': { preguntas: [
+      { p: '(a) App de iPhone con iOS 26 y URLSession', o: ['Nada: ya lo hace por defecto', 'Reescribir la capa de red', 'Instalar una VPN'], a: 0 },
+      { p: '(b) nginx con OpenSSL 3.0', o: ['Actualizar a OpenSSL 3.5 y configurar X25519MLKEM768', 'Volver a TLS 1.2', 'No se puede'], a: 0 },
+      { p: '(c) Firma de los instaladores', o: ['Clave ML-DSA en un HSM o KMS', 'Cifrarlos con AES-128', 'Firmarlos con RSA-1024'], a: 0 },
+      { p: '(d) Servidor con OpenSSH 8', o: ['Actualizar a OpenSSH 10', 'Desactivar SSH', 'Usar contraseñas más largas'], a: 0 }] },
+    'e13-8': { campos: [['Bytes con ML-DSA-65', 13831], ['Bytes con ECDSA P-256', 320], ['Veces más (redondeado)', 43, { tol: 1 }]] },
     'e13-5': { rubrica: ['(1) Tu punto de partida: perfil y lo que ya sabes', '(2) Qué estudiarás en cada trimestre', '(3) Al menos dos proyectos públicos para el portafolio', '(4) Los puestos a los que apuntarás', '(5) Cuántas horas por semana y cómo medirás tu avance'] },
   };
 
