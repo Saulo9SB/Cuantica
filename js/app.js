@@ -1,0 +1,384 @@
+/* =====================================================================
+ * app.js — Enrutador, progreso, páginas y motor de tests
+ * ===================================================================== */
+(function () {
+  'use strict';
+  const { esc, $, $$ } = UI;
+  const QC = window.QC;
+
+  // ---------------- Progreso (localStorage, con respaldo en memoria) ----------------
+  const store = (() => {
+    try { const ls = window.localStorage; ls.setItem('__qlab', '1'); ls.removeItem('__qlab'); return ls; }
+    catch { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; }
+  })();
+  const KEY = 'qlab-progress-v1';
+  const P = Object.assign({ lessons: {}, checks: {}, quizzes: {}, labs: {}, retos: {}, ex: {} }, safeParse(store.getItem(KEY)));
+  function safeParse(s) { try { return JSON.parse(s) || {}; } catch { return {}; } }
+  function save() { store.setItem(KEY, JSON.stringify(P)); renderLevel(); }
+
+  const allLessons = () => QC.modules.flatMap((m) => m.lessons.map((l, i) => ({ ...l, m, idx: i })));
+  const XP = { lesson: 10, check: 5, quizMax: 50, lab: 15, reto: 20, ex: 5 };
+  const allExercises = () => (QC.exercises || []).flatMap((g) => g.items.map((e) => ({ ...e, m: g.m })));
+  function xpNow() {
+    const quizXp = Object.values(P.quizzes).reduce((a, v) => a + Math.round((v / 100) * XP.quizMax), 0);
+    return Object.keys(P.lessons).length * XP.lesson + Object.keys(P.checks).length * XP.check + quizXp +
+      Object.keys(P.labs).length * XP.lab + Object.keys(P.retos).length * XP.reto + Object.keys(P.ex).length * XP.ex;
+  }
+  function xpMax() {
+    const L = allLessons();
+    return L.length * XP.lesson + L.filter((l) => l.check).length * XP.check +
+      (Object.keys(QC.quizzes).length + 1) * XP.quizMax + Object.keys(QC.labs).length * XP.lab + (QC.retos || []).length * XP.reto + allExercises().length * XP.ex;
+  }
+  function level() { return Math.min(100, 1 + Math.floor((99 * xpNow()) / Math.max(1, xpMax()))); }
+  const RANKS = [[1, 'Observador/a clásico'], [10, 'Aprendiz de qubits'], [25, 'Domador/a de superposiciones'], [40, 'Tejedor/a de entrelazamientos'], [55, 'Programador/a cuántico'], [70, 'Arquitecto/a de algoritmos'], [85, 'Ingeniero/a cuántico'], [100, 'Maestro/a cuántico']];
+  const rank = (lv) => RANKS.filter(([l]) => lv >= l).pop()[1];
+
+  function award(kind, id, msg) {
+    const bag = P[kind];
+    if (bag[id]) return false;
+    bag[id] = true; save();
+    const pts = { lessons: XP.lesson, checks: XP.check, labs: XP.lab, retos: XP.reto, ex: XP.ex }[kind] || 0;
+    UI.toast(`✨ +${pts} XP · ${msg || 'Progreso guardado'}`);
+    return true;
+  }
+  QC.award = award;
+  QC.progress = P;
+
+  function renderLevel() {
+    const lv = level();
+    $('#levelNum').textContent = lv;
+    $('#levelBar').style.width = `${lv}%`;
+    $('#levelText').textContent = `Nivel ${lv}`;
+    $('#levelChip').title = `${rank(lv)} · ${xpNow()} / ${xpMax()} XP`;
+  }
+
+  // ---------------- Navegación ----------------
+  function parseHash() {
+    const h = location.hash.replace(/^#\/?/, '');
+    const [path, qs] = h.split('?');
+    return { parts: path.split('/').filter(Boolean), params: new URLSearchParams(qs || '') };
+  }
+  const view = () => $('#view');
+
+  function route() {
+    if (QC._skipHash && location.hash === QC._skipHash) { QC._skipHash = null; return; }
+    QC._skipHash = null;
+    const { parts, params } = parseHash();
+    const [a, b, c, d] = parts;
+    const el = view();
+    el.className = 'content fade-in';
+    window.scrollTo(0, 0);
+    $$('.nav a').forEach((x) => x.classList.toggle('active', ('#/' + parts.slice(0, 1).join('/')) === x.getAttribute('href') || (!a && x.getAttribute('href') === '#/')));
+    $('#sidebar').classList.remove('open');
+    try {
+      if (!a) return pageHome(el);
+      if (a === 'modulos') return pageModules(el);
+      if (a === 'm' && b && c === 'l' && d) return pageLesson(el, +b, +d);
+      if (a === 'm' && b) return pageModule(el, +b);
+      if (a === 'labs') return pageLabs(el);
+      if (a === 'lab' && b) return pageLab(el, b, params);
+      if (a === 'retos') return pageRetos(el);
+      if (a === 'tests') return pageTests(el);
+      if (a === 'test' && b) return pageQuiz(el, b);
+      if (a === 'chuleta') return QC.pages.chuleta(el, params);
+      if (QC.pages && QC.pages[a]) return QC.pages[a](el, params);
+      el.innerHTML = `<h1>Página no encontrada</h1><p><a href="#/">Volver al inicio</a></p>`;
+    } catch (err) {
+      console.error(err);
+      el.innerHTML = `<h1>Ups…</h1><div class="error">${esc(err.stack || err.message)}</div>`;
+    }
+  }
+
+  // ---------------- Páginas ----------------
+  function nextLesson() {
+    return allLessons().find((l) => !P.lessons[l.id]) || allLessons()[0];
+  }
+
+  function pageHome(el) {
+    const L = allLessons(), done = L.filter((l) => P.lessons[l.id]).length, lv = level(), nx = nextLesson();
+    const totalQ = Object.values(QC.quizzes).reduce((a, q) => a + q.length, 0);
+    el.innerHTML = `
+      <section class="hero">
+        <svg class="hero-art" viewBox="0 0 200 200">${atomArt()}</svg>
+        <span class="tag">Curso completo · Del nivel 1 al 100 · En español</span>
+        <h1>Aprende <span class="grad-text">computación cuántica</span><br>programando</h1>
+        <p>Desde qué es un qubit hasta el algoritmo de Shor, la criptografía post-cuántica y cómo ejecutar tus circuitos en computadoras cuánticas reales. Sencillo, visual y práctico.</p>
+        <div class="row" style="margin-top:20px">
+          <a class="btn btn-primary" href="#/m/${nx.m.id}/l/${nx.idx + 1}">${done ? '▶ Continuar' : '🚀 Empezar el curso'}: ${esc(nx.title)}</a>
+          <a class="btn" href="#/lab/compositor">⚛ Abrir el compositor</a>
+        </div>
+      </section>
+
+      <div class="grid g4" style="margin-top:20px">
+        <div class="card stat"><b class="grad-text">${lv}</b><span>Nivel · ${rank(lv)}</span></div>
+        <div class="card stat"><b>${done}/${L.length}</b><span>Lecciones completadas</span></div>
+        <div class="card stat"><b>${Object.keys(QC.labs).length}</b><span>Laboratorios interactivos</span></div>
+        <div class="card stat"><b>${totalQ}+</b><span>Preguntas de test</span></div>
+      </div>
+
+      <h2>¿Cómo usar este curso?</h2>
+      <div class="grid g4">
+        ${[
+          ['📖', 'Lee', 'Cada lección explica una idea con analogías, matemáticas mínimas y código.'],
+          ['🧪', 'Experimenta', 'Abre los circuitos de cada lección en el compositor y cámbialos.'],
+          ['✅', 'Comprueba', 'Responde la pregunta rápida y haz el test de cada módulo.'],
+          ['🏆', 'Supera retos', 'Construye circuitos que produzcan un estado objetivo y sube de nivel.'],
+        ].map(([i, t, d]) => `<div class="card"><div style="font-size:1.8rem">${i}</div><h3 style="margin:6px 0">${t}</h3><p class="muted small">${d}</p></div>`).join('')}
+      </div>
+
+      <h2>Ruta de aprendizaje</h2>
+      <div class="grid g3">${QC.modules.map(moduleCard).join('')}</div>
+
+      <h2>Laboratorios destacados</h2>
+      <div class="grid g3">${Object.entries(QC.labs).slice(0, 6).map(([id, l]) => labCard(id, l)).join('')}</div>
+
+      <div class="callout key" style="margin-top:30px"><b>Consejo de estudio</b>
+      Dedica 30–45 minutos diarios. Primero lee la lección, después reproduce el circuito en el compositor <i>sin mirar</i>, y por último explícalo en voz alta como si se lo enseñaras a otra persona (técnica Feynman).</div>`;
+  }
+
+  function moduleCard(m) {
+    const done = m.lessons.filter((l) => P.lessons[l.id]).length;
+    const pct = Math.round((done / m.lessons.length) * 100);
+    const lvl = ['', 'Básico', 'Intermedio', 'Avanzado'][m.level];
+    return `<a class="card module-card" href="#/m/${m.id}">
+      <div class="row"><div class="module-num">${m.icon || m.id}</div><div class="spacer"></div><span class="tag lv${m.level}">${lvl}</span></div>
+      <h3 style="margin:6px 0 0">${m.id}. ${esc(m.title)}</h3>
+      <div class="en">${esc(m.en)}</div>
+      <p class="muted small" style="flex:1">${esc(m.desc)}</p>
+      <div class="row small muted"><span>${m.lessons.length} lecciones</span><div class="spacer"></div><span>${pct}%</span></div>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+    </a>`;
+  }
+  function labCard(id, l) {
+    return `<a class="card" href="#/lab/${id}"><div class="row"><span style="font-size:1.8rem">${l.icon}</span><div class="spacer"></div>${P.labs[id] ? '<span class="tag lv1">✓ Visitado</span>' : ''}</div>
+      <h3 style="margin:8px 0 4px">${esc(l.title)}</h3><p class="muted small">${esc(l.desc)}</p></a>`;
+  }
+
+  function pageModules(el) {
+    el.innerHTML = `<h1>Ruta de aprendizaje</h1>
+      <p class="muted">12 módulos que van de lo más básico a lo más avanzado. Puedes seguirlos en orden (recomendado) o saltar al tema que te interese.</p>
+      <div class="grid g3">${QC.modules.map(moduleCard).join('')}</div>`;
+  }
+
+  function pageModule(el, id) {
+    const m = QC.modules.find((x) => x.id === id);
+    if (!m) { el.innerHTML = '<h1>Módulo no encontrado</h1>'; return; }
+    const quiz = QC.quizzes[id];
+    el.innerHTML = `<div class="breadcrumb"><a href="#/modulos">Ruta</a> › Módulo ${m.id}</div>
+      <div class="row"><div class="module-num" style="width:60px;height:60px;font-size:1.5rem">${m.icon || m.id}</div>
+      <div><h1 style="margin:0">${esc(m.title)}</h1><div class="en">${esc(m.en)}</div></div></div>
+      <p class="muted" style="font-size:1.05rem">${esc(m.desc)}</p>
+      ${m.goals ? `<div class="callout key"><b>Al terminar este módulo podrás…</b><ul style="margin:4px 0">${m.goals.map((g) => `<li>${g}</li>`).join('')}</ul></div>` : ''}
+      <div class="card" style="padding:10px"><ul class="lesson-list">${m.lessons.map((l, i) => `
+        <li><a href="#/m/${m.id}/l/${i + 1}"><span class="check ${P.lessons[l.id] ? 'done' : ''}">${P.lessons[l.id] ? '✓' : i + 1}</span>
+        <span style="flex:1"><b>${esc(l.title)}</b> <span class="en">${esc(l.en || '')}</span></span><span class="small muted">${l.minutes || 10} min</span></a></li>`).join('')}
+      </ul></div>
+      ${(() => { const ex = allExercises().filter((e) => e.m === id); return ex.length ? `<div class="card" style="margin-top:16px"><div class="row"><div><h3 style="margin:0">✏️ Ejercicios resueltos</h3><p class="muted small" style="margin:4px 0 0">${ex.length} ejercicios con pista y solución · Resueltos: ${ex.filter((e) => P.ex[e.id]).length}/${ex.length}</p></div><div class="spacer"></div><a class="btn" href="#/ejercicios?m=${id}">Practicar</a></div></div>` : ''; })()}
+      ${quiz ? `<div class="card" style="margin-top:16px"><div class="row"><div><h3 style="margin:0">📝 Test del módulo</h3><p class="muted small" style="margin:4px 0 0">${quiz.length} preguntas · Mejor puntuación: ${P.quizzes[id] != null ? P.quizzes[id] + '%' : '—'}</p></div><div class="spacer"></div><a class="btn btn-primary" href="#/test/${id}">Hacer el test</a></div></div>` : ''}`;
+  }
+
+  function pageLesson(el, mid, lnum) {
+    const m = QC.modules.find((x) => x.id === mid);
+    const l = m && m.lessons[lnum - 1];
+    if (!l) { el.innerHTML = '<h1>Lección no encontrada</h1>'; return; }
+    const L = allLessons(), gi = L.findIndex((x) => x.id === l.id), prev = L[gi - 1], next = L[gi + 1];
+    const html = typeof l.html === 'function' ? l.html() : l.html;
+    el.innerHTML = `<div class="breadcrumb"><a href="#/modulos">Ruta</a> › <a href="#/m/${m.id}">Módulo ${m.id}: ${esc(m.title)}</a> › Lección ${lnum}</div>
+      <h1>${esc(l.title)}</h1>
+      <div class="row muted small" style="margin-bottom:16px"><span class="en" style="font-size:1rem">${esc(l.en || '')}</span><span>·</span><span>⏱ ${l.minutes || 10} min</span><span>·</span><span>Lección ${lnum} de ${m.lessons.length}</span><span class="spacer"></span>${UI.helpBtn('lesson', '¿Cómo estudiar esta lección?')}</div>
+      ${summaryHTML(l)}
+      <article class="lesson-body">${html}</article>
+      ${l.check ? quickHTML(l) : ''}
+      <div class="row" style="margin-top:24px"><button class="btn ${P.lessons[l.id] ? '' : 'btn-primary'}" id="markDone">${P.lessons[l.id] ? '✓ Lección completada' : 'Marcar como completada (+10 XP)'}</button></div>
+      <nav class="lesson-nav">
+        ${prev ? `<a class="btn" href="#/m/${prev.m.id}/l/${prev.idx + 1}">← ${esc(prev.title)}</a>` : '<span></span>'}
+        ${next ? `<a class="btn btn-primary" href="#/m/${next.m.id}/l/${next.idx + 1}">${esc(next.title)} →</a>` : `<a class="btn btn-primary" href="#/test/${m.id}">Hacer el test →</a>`}
+      </nav>`;
+    $('#markDone').onclick = () => { award('lessons', l.id, `Lección "${l.title}" completada`); $('#markDone').textContent = '✓ Lección completada'; $('#markDone').classList.remove('btn-primary'); };
+    if (l.check) bindQuick(el, l);
+    UI.glossify($('.lesson-body', el), { max: 25 });
+    if (l.init) l.init(el);
+  }
+
+  // Resumen "En 30 segundos" (js/content/resumenes.js)
+  function summaryHTML(l) {
+    const sm = QC.summaries && QC.summaries[l.id];
+    if (!sm) return '';
+    return `<div class="tldr"><div class="tldr-h">⚡ En 30 segundos</div><p>${sm.simple}</p>
+      ${sm.ideas && sm.ideas.length ? `<ul>${sm.ideas.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
+      ${sm.analogia ? `<p class="small"><b>🧩 Imagínalo así:</b> ${sm.analogia}</p>` : ''}</div>`;
+  }
+
+  function quickHTML(l) {
+    const c = l.check;
+    return `<div class="quick"><div class="row" style="margin-bottom:6px"><h4 style="margin:0">🧠 Comprueba lo aprendido</h4><span class="spacer"></span>${UI.helpBtn('quick', '¿Cómo funciona?')}</div><div class="quiz-q" style="font-size:1.02rem">${c.q}</div>
+      <div id="quickOpts">${c.o.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><div id="quickExp"></div></div>`;
+  }
+  function bindQuick(el, l) {
+    $$('#quickOpts .opt', el).forEach((b) => (b.onclick = () => {
+      const i = +b.dataset.i, ok = i === l.check.a;
+      $$('#quickOpts .opt', el).forEach((x, k) => { x.disabled = true; if (k === l.check.a) x.classList.add('correct'); });
+      if (!ok) b.classList.add('wrong');
+      $('#quickExp', el).innerHTML = `<div class="explain">${ok ? '✅ <b>¡Correcto!</b> ' : '❌ <b>No exactamente.</b> '}${l.check.e || ''}</div>`;
+      if (ok) award('checks', l.id, 'Pregunta rápida acertada');
+    }));
+  }
+
+  function pageLabs(el) {
+    el.innerHTML = `<div class="page-head"><h1>Laboratorios</h1>${UI.helpBtn('labs', '¿Por cuál empiezo?')}</div><p class="muted">Herramientas interactivas para experimentar. Todo se ejecuta en tu navegador con un simulador cuántico real (vector de estado).</p>
+      <div class="grid g3">${Object.entries(QC.labs).map(([id, l]) => labCard(id, l)).join('')}</div>`;
+  }
+
+  function pageLab(el, id, params) {
+    const lab = QC.labs[id];
+    if (!lab) { el.innerHTML = '<h1>Laboratorio no encontrado</h1>'; return; }
+    el.className = 'content wide fade-in';
+    el.innerHTML = `<div class="breadcrumb"><a href="#/labs">Laboratorios</a> › ${esc(lab.title)}</div>
+      <div class="page-head"><h1 style="margin-bottom:4px">${lab.icon} ${esc(lab.title)}</h1>${UI.helpBtn('lab:' + id)}</div><p class="muted" style="margin-top:0">${esc(lab.desc)}</p><div id="labRoot"></div>`;
+    lab.render($('#labRoot'), params);
+    setTimeout(() => award('labs', id, `Laboratorio "${lab.title}" explorado`), 4000);
+  }
+
+  function pageRetos(el) {
+    const R = QC.retos || [];
+    const done = R.filter((r) => P.retos[r.id]).length;
+    el.innerHTML = `<div class="page-head"><h1>🏆 Retos de circuitos</h1>${UI.helpBtn('retos', '¿Cómo funcionan los retos?')}</div>
+      <p class="muted">Construye en el compositor un circuito que produzca el estado objetivo. El sistema lo verifica automáticamente comparando vectores de estado (la fase global no importa). Completados: <b>${done}/${R.length}</b></p>
+      <div class="grid g3">${R.map((r, i) => `<div class="card reto-card">
+        <div class="row"><span class="tag lv${r.level}">${['', 'Fácil', 'Medio', 'Difícil'][r.level]}</span><span class="tag">${r.n} qubit${r.n > 1 ? 's' : ''}</span><div class="spacer"></div>${P.retos[r.id] ? '<span class="tag lv1">✓ Superado</span>' : ''}</div>
+        <h3 style="margin:8px 0 4px">${i + 1}. ${esc(r.title)}</h3><p class="muted small">${r.desc}</p>
+        <div class="ket-out small">${r.targetText}</div>
+        <div class="card-actions"><a class="btn btn-sm ${P.retos[r.id] ? '' : 'btn-primary'}" href="#/lab/compositor?reto=${r.id}">${P.retos[r.id] ? '↻ Repetir' : '▶ Resolver'}</a>${UI.helpBtn('reto:' + r.id, 'Instrucciones')}</div></div>`).join('')}</div>`;
+  }
+
+  // ---------------- Tests ----------------
+  function pageTests(el) {
+    el.innerHTML = `<div class="page-head"><h1>📝 Tests</h1>${UI.helpBtn('tests', '¿Cómo funcionan?')}</div><p class="muted">Cada test muestra la explicación de cada respuesta. Se guarda tu mejor puntuación y suma XP.</p>
+      <div class="card" style="background:var(--grad-soft)"><div class="row"><div><h3 style="margin:0">🎓 Examen final</h3><p class="muted small" style="margin:4px 0 0">30 preguntas aleatorias de todos los módulos · Mejor: ${P.quizzes.final != null ? P.quizzes.final + '%' : '—'}</p></div><div class="spacer"></div><a class="btn btn-primary" href="#/test/final">Empezar examen</a></div></div>
+      <div class="grid g3" style="margin-top:16px">${QC.modules.filter((m) => QC.quizzes[m.id]).map((m) => `<a class="card" href="#/test/${m.id}">
+        <div class="row"><div class="module-num">${m.icon || m.id}</div><div class="spacer"></div><b>${P.quizzes[m.id] != null ? P.quizzes[m.id] + '%' : ''}</b></div>
+        <h3 style="margin:8px 0 2px">${m.id}. ${esc(m.title)}</h3><p class="muted small">${QC.quizzes[m.id].length} preguntas</p>
+        <div class="progress"><i style="width:${P.quizzes[m.id] || 0}%"></i></div></a>`).join('')}</div>`;
+  }
+
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function pageQuiz(el, id) {
+    let qs, title;
+    if (id === 'final') {
+      qs = shuffle(Object.values(QC.quizzes).flat()).slice(0, 30);
+      title = 'Examen final';
+    } else {
+      qs = QC.quizzes[id]; title = `Test · Módulo ${id}: ${QC.modules.find((m) => m.id === +id)?.title || ''}`;
+    }
+    if (!qs) { el.innerHTML = '<h1>Test no encontrado</h1>'; return; }
+    // barajar opciones manteniendo la respuesta correcta
+    qs = qs.map((q) => { const idx = shuffle(q.o.map((_, i) => i)); return { ...q, o: idx.map((i) => q.o[i]), a: idx.indexOf(q.a) }; });
+    let cur = 0, score = 0;
+    const answers = [];
+    function show() {
+      const q = qs[cur];
+      el.innerHTML = `<div class="breadcrumb"><a href="#/tests">Tests</a> › ${esc(title)}</div>
+        <div class="quiz-head"><h2 style="margin:0">${esc(title)}</h2><div class="spacer"></div>${UI.helpBtn('test', 'Ayuda', 'icon-only')}<span class="tag">Pregunta ${cur + 1} / ${qs.length}</span><span class="tag lv1">✓ ${score}</span></div>
+        <div class="progress"><i style="width:${(cur / qs.length) * 100}%"></i></div>
+        <div class="card" style="margin-top:18px"><div class="quiz-q">${q.q}</div>
+          <div>${q.o.map((o, i) => `<button class="opt" data-i="${i}"><b style="opacity:.6;margin-right:8px">${'ABCDEF'[i]}</b>${o}</button>`).join('')}</div>
+          <div id="exp"></div>
+          <div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn btn-primary" id="nextQ" style="display:none">${cur + 1 < qs.length ? 'Siguiente →' : 'Ver resultado'}</button></div>
+        </div>`;
+      $$('.opt', el).forEach((b) => (b.onclick = () => {
+        const i = +b.dataset.i, ok = i === q.a;
+        if (ok) score++;
+        answers.push({ q, chosen: i, ok });
+        $$('.opt', el).forEach((x, k) => { x.disabled = true; if (k === q.a) x.classList.add('correct'); });
+        if (!ok) b.classList.add('wrong');
+        $('#exp', el).innerHTML = `<div class="explain">${ok ? '✅ <b>¡Correcto!</b> ' : '❌ <b>Incorrecto.</b> '}${q.e || ''}</div>`;
+        $('#nextQ', el).style.display = '';
+      }));
+      $('#nextQ', el).onclick = () => { cur++; cur < qs.length ? show() : finish(); };
+    }
+    function finish() {
+      const pct = Math.round((score / qs.length) * 100);
+      const prevBest = P.quizzes[id];
+      if (prevBest == null || pct > prevBest) { P.quizzes[id] = pct; save(); UI.toast(`🏅 Nueva mejor puntuación: ${pct}%`); }
+      const msg = pct >= 90 ? '¡Excelente! Dominas este tema. 🚀' : pct >= 70 ? '¡Muy bien! Repasa los fallos y sigue adelante.' : pct >= 50 ? 'Vas por buen camino. Repasa las lecciones del módulo.' : 'Te recomiendo releer las lecciones y volver a intentarlo. ¡Tú puedes!';
+      const C = 2 * Math.PI * 60;
+      el.innerHTML = `<div class="breadcrumb"><a href="#/tests">Tests</a> › ${esc(title)}</div>
+        <div class="card" style="text-align:center">
+          <svg class="score-ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" fill="none" stroke="var(--panel-2)" stroke-width="12"/>
+          <circle cx="75" cy="75" r="60" fill="none" stroke="url(#gr)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 75 75)"/>
+          <defs><linearGradient id="gr"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+          <text x="75" y="84" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor">${pct}%</text></svg>
+          <h2 style="margin:10px 0 4px">${score} de ${qs.length} correctas</h2><p class="muted">${msg}</p>
+          <div class="row" style="justify-content:center"><a class="btn" href="#/test/${id}" onclick="setTimeout(()=>dispatchEvent(new HashChangeEvent('hashchange')),0)">↻ Repetir</a>
+          ${id !== 'final' ? `<a class="btn" href="#/m/${id}">Repasar módulo</a>` : ''}<a class="btn btn-primary" href="#/tests">Más tests</a></div>
+        </div>
+        <h2>Revisión</h2>${answers.map((a, i) => `<div class="card" style="margin-bottom:10px;border-left:4px solid ${a.ok ? 'var(--green)' : 'var(--red)'}">
+          <b>${i + 1}. ${a.q.q}</b><p class="small" style="margin:6px 0">${a.ok ? '✅' : `❌ Elegiste: <i>${a.q.o[a.chosen]}</i><br>✔`} Correcta: <b>${a.q.o[a.q.a]}</b></p><p class="small muted" style="margin:0">${a.q.e || ''}</p></div>`).join('')}`;
+    }
+    show();
+  }
+
+  // ---------------- Búsqueda ----------------
+  const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function buildIndex() {
+    const idx = [];
+    QC.modules.forEach((m) => {
+      idx.push({ t: `Módulo ${m.id}: ${m.title}`, h: `#/m/${m.id}`, k: norm(m.title + ' ' + m.en + ' ' + m.desc) });
+      m.lessons.forEach((l, i) => idx.push({ t: `📖 ${l.title}`, h: `#/m/${m.id}/l/${i + 1}`, k: norm(l.title + ' ' + (l.en || '') + ' ' + (l.tags || '')) }));
+    });
+    Object.entries(QC.labs).forEach(([id, l]) => idx.push({ t: `${l.icon} ${l.title}`, h: `#/lab/${id}`, k: norm(l.title + ' ' + l.desc) }));
+    allExercises().forEach((e) => idx.push({ t: `✏️ Ejercicio: ${e.t}`, h: `#/ejercicios?m=${e.m}&e=${e.id}`, k: norm(e.t + ' ' + e.q.replace(/<[^>]+>/g, '')) }));
+    (QC.glossary || []).forEach((g) => idx.push({ t: `📚 ${g.es} (${g.en})`, h: `#/glosario?q=${encodeURIComponent(g.es)}`, k: norm(g.es + ' ' + g.en) }));
+    return idx;
+  }
+  function setupSearch() {
+    let idx = null;
+    const input = $('#searchInput'), box = $('#searchResults');
+    input.addEventListener('input', () => {
+      idx = idx || buildIndex();
+      const q = norm(input.value.trim());
+      if (q.length < 2) { box.classList.remove('open'); return; }
+      const res = idx.filter((x) => x.k.includes(q) || norm(x.t).includes(q)).slice(0, 12);
+      box.innerHTML = res.length ? res.map((r) => `<a href="${r.h}">${esc(r.t)}</a>`).join('') : '<a class="muted">Sin resultados</a>';
+      box.classList.add('open');
+    });
+    box.addEventListener('click', () => { box.classList.remove('open'); input.value = ''; });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.search')) box.classList.remove('open'); });
+  }
+
+  // ---------------- Arte ----------------
+  function atomArt() {
+    return `<defs><linearGradient id="ag" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+      <g fill="none" stroke="url(#ag)" stroke-width="2.2" opacity=".85">
+      <ellipse cx="100" cy="100" rx="85" ry="30"/><ellipse cx="100" cy="100" rx="85" ry="30" transform="rotate(60 100 100)"/>
+      <ellipse cx="100" cy="100" rx="85" ry="30" transform="rotate(120 100 100)"/></g>
+      <circle cx="100" cy="100" r="12" fill="url(#ag)"/>
+      <circle r="6" fill="#22d3ee"><animateMotion dur="5s" repeatCount="indefinite" path="M15,100 a85,30 0 1,0 170,0 a85,30 0 1,0 -170,0"/></circle>
+      <circle r="6" fill="#f472b6"><animateMotion dur="7s" repeatCount="indefinite" path="M15,100 a85,30 0 1,0 170,0 a85,30 0 1,0 -170,0" transform="rotate(60 100 100)"/></circle>`;
+  }
+  QC.atomArt = atomArt;
+
+  // ---------------- Arranque ----------------
+  QC.XP = XP; QC.allExercises = allExercises; QC.level = level; QC.xpNow = xpNow; QC.xpMax = xpMax; QC.rank = rank; QC.save = save; QC.allLessons = allLessons;
+  QC.resetProgress = () => { store.removeItem(KEY); location.hash = '#/'; location.reload(); };
+
+  function init() {
+    const theme = store.getItem('qlab-theme') || 'dark';
+    document.documentElement.dataset.theme = theme;
+    $('#themeBtn').onclick = () => {
+      const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t; store.setItem('qlab-theme', t);
+      dispatchEvent(new Event('themechange'));
+    };
+    $('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
+    $('#modCount').textContent = QC.modules.length;
+    $('#labCount').textContent = Object.keys(QC.labs).length;
+    $('#exCount').textContent = allExercises().length;
+    setupSearch();
+    renderLevel();
+    window.addEventListener('hashchange', route);
+    route();
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
