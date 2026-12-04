@@ -2,7 +2,7 @@
 // Estrategia "stale-while-revalidate": responde al instante desde la caché y actualiza en segundo plano,
 // así cada publicación nueva en GitHub Pages llega en la siguiente visita.
 // Si agregas o renombras archivos, actualiza ASSETS y sube la versión de CACHE.
-const CACHE = 'qlab-v1';
+const CACHE = 'qlab-v2';
 const ASSETS = [
   "./",
   "index.html",
@@ -23,6 +23,7 @@ const ASSETS = [
   "js/content/modulos-3.js",
   "js/content/modulos-4.js",
   "js/content/nivel.js",
+  "js/content/novedades.js",
   "js/content/postcuantica.js",
   "js/content/resumenes.js",
   "js/content/retos.js",
@@ -38,6 +39,7 @@ const ASSETS = [
   "js/pages-aprendizaje.js",
   "js/pages-explorar.js",
   "js/pages-manual.js",
+  "js/pages-novedades.js",
   "js/pages-postcuantica.js",
   "js/pages.js",
   "js/quantum.js",

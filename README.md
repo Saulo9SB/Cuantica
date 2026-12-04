@@ -35,7 +35,8 @@ python -m http.server 8000
 | 📝 Tests | 133 preguntas con explicación + examen final aleatorio |
 | 📐 Manual de compuertas | De cero a profesional en 6 pestañas: qué es una compuerta, 15 fichas de 1 qubit y 10 de varios qubits (explicación simple, analogía, matriz, Bloch, tabla de verdad, probador interactivo, errores típicos, código en Qiskit/QASM/Cirq/PennyLane), medición y control, 17 identidades verificadas en vivo, Clifford + T, compuertas nativas y chuleta imprimible |
 | 📚 Glosario | 112 términos español/inglés, cada uno explicado **en simple** y **técnico**, 9 categorías, índice A–Z y tarjetas de repaso |
-| 🕰️ Historia | 6 etapas y 42 hitos desplegables (qué pasó y por qué importa hoy) y 44 personas filtrables por área |
+| 📰 Novedades 2026 | 12 noticias del año explicadas con el curso (qué pasó, por qué importa, qué mirar con lupa y qué lección lo explica), filtrables por tema; gráfica de cuántos qubits hacen falta para romper RSA-2048 (2012→2026) y mini test de 5 preguntas. Revisado el 4-dic-2026 |
+| 🕰️ Historia | 6 etapas y 44 hitos desplegables (qué pasó y por qué importa hoy) y 44 personas filtrables por área |
 | 🌐 Aplicaciones | 9 áreas explicadas a fondo: el problema, por qué lo clásico no basta, qué aporta lo cuántico, ejemplos reales, mito frente a realidad y madurez; "¿me afecta?" según tu perfil y cómo leer noticias |
 | 🔬 Recursos | Guía paso a paso para tu primera ejecución en hardware real, comparativa de plataformas, el mismo programa en Qiskit, Cirq, PennyLane, OpenQASM y Q#, recursos por nivel y plan de 12 semanas |
 | 📈 Progreso | XP y nivel del 1 al 100 guardados en el navegador (exportables), desglose de XP por categoría, "tu siguiente paso" recomendado e insignias |

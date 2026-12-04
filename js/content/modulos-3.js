@@ -34,7 +34,7 @@ ${box('analogy', 'Analogía', 'Es como intentar escribir en una pompa de jabón:
 <tr><td><b>Átomos neutros</b></td><td>Miles de átomos con pinzas ópticas, reconfigurables, buenos para corrección de errores</td><td>Compuertas más lentas, pérdida de átomos</td><td>QuEra, Pasqal, Atom Computing, Infleqtion</td></tr>
 <tr><td><b>Fotónica</b></td><td>Temperatura ambiente (en parte), ideal para redes, rápida</td><td>Los fotones no interactúan fácilmente; pérdidas</td><td>PsiQuantum, Xanadu, Quandela</td></tr>
 <tr><td><b>Espines en silicio</b></td><td>Diminutos, compatibles con fábricas de semiconductores</td><td>Aún pocos qubits, variabilidad</td><td>Intel, Diraq, Quantum Motion</td></tr>
-<tr><td><b>Topológicos</b></td><td>Protección intrínseca contra errores (en teoría)</td><td>Aún en etapa experimental y debatida</td><td>Microsoft (Majorana 1, 2025), Nokia Bell Labs</td></tr>
+<tr><td><b>Topológicos</b></td><td>Protección intrínseca contra errores (en teoría)</td><td>Aún en etapa experimental y debatida</td><td>Microsoft (Majorana 1, 2025; Majorana 2, 2026), Nokia Bell Labs</td></tr>
 <tr><td><b>Annealers</b></td><td>Miles de qubits para optimización</td><td>No universales (no ejecutan Shor)</td><td>D-Wave</td></tr></table>
 ${box('key', 'No hay ganador todavía', 'Como en los inicios de la computación (válvulas, relés, transistores), varias tecnologías compiten. Quizá el futuro sea híbrido: procesadores de un tipo conectados por fotones.')}
 ${box('warn', 'El número de qubits no lo es todo', 'Un chip con 1 000 qubits ruidosos puede ser menos útil que uno con 50 de alta calidad. Mira también: fidelidad de 2 qubits, conectividad, tiempo de coherencia, velocidad y, cada vez más, el número de <b>qubits lógicos</b>.')}`,
@@ -290,7 +290,7 @@ ${box('key', 'La idea de Deutsch', 'Deutsch se preguntó: si la física es cuán
         check: { q: '¿Quiénes propusieron en 1995 cómo hacer computación cuántica con iones atrapados?', o: ['Bennett y Brassard', 'Cirac y Zoller', 'Nielsen y Chuang', 'Aspect y Clauser'], a: 1, e: 'El físico español Ignacio Cirac y el austriaco Peter Zoller.' },
       },
       {
-        id: '11-5', title: 'La carrera del hardware (2001–hoy)', en: 'The hardware race', minutes: 11, tags: 'ibm google sycamore willow supremacía nobel 2025',
+        id: '11-5', title: 'La carrera del hardware (2001–hoy)', en: 'The hardware race', minutes: 11, tags: 'ibm google sycamore willow supremacía nobel 2025 2026 helios majorana nighthawk',
         html: () => `
 <div class="timeline">
 <div class="tl-item"><span class="tl-year">1999</span> — Nakamura, Pashkin y Tsai demuestran el primer qubit superconductor (NEC, Japón).</div>
@@ -303,7 +303,8 @@ ${box('key', 'La idea de Deutsch', 'Deutsch se preguntó: si la física es cuán
 <div class="tl-item"><span class="tl-year">2020</span> — <b>Jiuzhang</b> (China) muestra ventaja con fotones (boson sampling).</div>
 <div class="tl-item"><span class="tl-year">2023</span> — IBM Condor (1 121 qubits) y Heron (alta calidad). Harvard/QuEra ejecutan algoritmos con 48 qubits lógicos en átomos neutros. IBM muestra "utilidad cuántica" con 127 qubits y mitigación de errores.</div>
 <div class="tl-item"><span class="tl-year">2024</span> — Google <b>Willow</b> (105 qubits): corrección de errores por debajo del umbral. Quantinuum y Microsoft muestran qubits lógicos con errores muy reducidos.</div>
-<div class="tl-item"><span class="tl-year">2025</span> — Microsoft anuncia Majorana 1 (qubits topológicos, aún debatido). Google "Quantum Echoes": algoritmo verificable con ventaja. <b>Nobel de Física</b> para <b>John Clarke, Michel Devoret y John Martinis</b> por el efecto túnel cuántico macroscópico en circuitos eléctricos: la base de los qubits superconductores.</div></div>
+<div class="tl-item"><span class="tl-year">2025</span> — Microsoft anuncia Majorana 1 (qubits topológicos, aún debatido). Google "Quantum Echoes": algoritmo verificable con ventaja. <b>Nobel de Física</b> para <b>John Clarke, Michel Devoret y John Martinis</b> por el efecto túnel cuántico macroscópico en circuitos eléctricos: la base de los qubits superconductores.</div>
+<div class="tl-item"><span class="tl-year">2026</span> — IBM y socios publican demostraciones de <b>ventaja cuántica verificable</b>, que un rastreador público pone a prueba. Quantinuum (Helios) logra un qubit lógico con <b>5 errores por millón</b>; Google cultiva <b>estados mágicos</b> en Willow; Microsoft presenta Majorana 2 (aún debatido). Google suma los átomos neutros a sus superconductores. <a href="#/novedades">Ver todas las novedades →</a></div></div>
 ${box('key', 'Lección de la historia', 'Cada década, algo que parecía imposible se volvió rutina: un qubit, luego 2, luego 50, luego qubits lógicos. La siguiente frontera es la <b>tolerancia a fallos</b> a gran escala.')}`,
         check: { q: '¿Qué hito logró Google Willow en 2024?', o: ['Romper RSA', 'Corrección de errores por debajo del umbral (más qubits = menos error lógico)', 'El primer qubit', 'Teleportar a Marte'], a: 1, e: 'Al aumentar la distancia del código de superficie, el error lógico bajó exponencialmente.' },
       },
@@ -414,8 +415,8 @@ ${box('tip', 'Lo que buscan quienes contratan', 'Código limpio y probado, compr
         html: () => `
 <h2>Hacia dónde va el campo</h2>
 <table><tr><th>Horizonte</th><th>Qué esperar (según hojas de ruta públicas)</th></tr>
-<tr><td>Ahora</td><td>NISQ + mitigación de errores, primeros qubits lógicos, experimentos de "utilidad" científica, migración PQC en marcha</td></tr>
-<tr><td>~2026–2028</td><td>Decenas a ~100 qubits lógicos, primeras demostraciones de ventaja en simulación física, integración con supercomputadoras (HPC + QPU)</td></tr>
+<tr><td>Ahora (2026)</td><td>Mitigación de errores + primeros qubits lógicos de alta calidad (hasta 5 errores por millón), primeras afirmaciones de ventaja verificable aún en revisión, integración con supercomputadoras (HPC + QPU), migración PQC con plazos oficiales (2030–2035)</td></tr>
+<tr><td>~2027–2028</td><td>Decenas a ~100 qubits lógicos, chips enlazados entre sí (p. ej. IBM Nighthawk r3, 1 040 qubits en 2027), primeras aplicaciones útiles en simulación de materiales y química</td></tr>
 <tr><td>~2029–2033</td><td>Sistemas tolerantes a fallos con cientos/miles de qubits lógicos (IBM Starling, objetivos de Google, Quantinuum Apollo…): química y materiales útiles</td></tr>
 <tr><td>Más adelante</td><td>Criptoanálisis (Shor a gran escala), redes cuánticas, computación distribuida</td></tr></table>
 ${box('warn', 'Piensa como ingeniero/a', 'Las fechas de las hojas de ruta suelen retrasarse y los anuncios de prensa exageran. Lee el artículo original, busca la comparación con el mejor método clásico y espera la réplica de otros grupos.')}

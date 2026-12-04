@@ -151,6 +151,11 @@
         </div>
       </section>
       ${learnCTAs(done)}
+      ${QC.novedades ? `<div class="card pq-news">
+        <div class="pq-news-tag">📰 Novedades · actualizado el ${esc(QC.novedades.updated)}</div>
+        <h3>Lo que pasó en computación cuántica en 2026, explicado con el curso</h3>
+        <p class="muted" style="margin:0 0 10px">Ventaja cuántica "verificable", qubits lógicos récord, Shor cada vez más barato y nuevos plazos para la criptografía post-cuántica.</p>
+        <div class="row"><a class="btn btn-sm btn-primary" href="#/novedades">Ver las ${QC.novedades.items.length} novedades</a><a class="btn btn-sm" href="#/postcuantica">🛡️ La noticia de diciembre</a></div></div>` : ''}
 
       <div class="grid g4" style="margin-top:20px">
         <div class="card stat"><b class="grad-text">${lv}</b><span>Nivel · ${rank(lv)}</span></div>
@@ -412,6 +417,10 @@
     (QC.glossary || []).forEach((g) => idx.push({ t: `📚 ${g.es} (${g.en})`, h: `#/glosario?q=${encodeURIComponent(g.es)}`, k: norm(g.es + ' ' + g.en) }));
     if (QC.pqc) idx.push({ t: '🛡️ Criptografía post-cuántica, explicada (noticia de diciembre de 2026)', h: '#/postcuantica',
       k: norm('criptografia post-cuantica pqc noticia anthropic nsa contraseñas descifrar ml-kem ml-dsa x25519mlkem768 tls https signal imessage ssh lwe reticulos retículos hibrido seguridad cifrado encriptacion') });
+    if (QC.novedades) {
+      idx.push({ t: '📰 Novedades 2026: lo más importante del año', h: '#/novedades', k: norm('novedades noticias 2026 actualidad ultimas recientes hoy') });
+      QC.novedades.items.forEach((n) => idx.push({ t: `📰 ${n.titulo}`, h: '#/novedades', k: norm(n.titulo + ' ' + n.que.replace(/<[^>]+>/g, '')) }));
+    }
     return idx;
   }
   function setupSearch() {

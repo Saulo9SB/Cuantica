@@ -677,3 +677,32 @@ tr.hl td { background: rgba(139, 92, 246, 0.14); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Novedades 2026 ---------- */
+.badge-new { margin-left: auto; padding: 0 7px; border-radius: 999px; background: var(--grad-soft); color: var(--accent-2) !important; font-weight: 700; }
+.nv-tldr { border-left: 4px solid var(--accent-2); }
+.nv-tldr ul { margin: 6px 0 0; padding-left: 20px; } .nv-tldr li { margin: 4px 0; }
+.nv-filters { margin: 16px 0 10px; }
+.nv-list { display: grid; gap: 14px; }
+.nv-item h3 { margin: 6px 0 10px; }
+.nv-item p { margin: 6px 0; }
+.nv-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 0.82rem; }
+.nv-date { font-family: var(--mono); font-weight: 800; color: var(--accent-2); }
+.nv-cat { padding: 1px 10px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+.nv-ojo { padding: 8px 12px; border-radius: 10px; background: var(--panel-2); font-size: 0.93rem; }
+.nv-chart-wrap { overflow-x: auto; }
+.nv-chart { width: 100%; min-width: 520px; height: auto; display: block; }
+.nv-chart .nv-axis { fill: var(--muted); font-size: 11px; }
+.nv-chart .nv-lbl { fill: var(--text); font-size: 12px; }
+.nv-chart .nv-val { fill: var(--accent-2); font-size: 12px; font-weight: 700; }
+.nv-opts { display: grid; gap: 8px; margin: 10px 0; }
+.nv-opt { text-align: left; justify-content: flex-start; white-space: normal; }
+.nv-opt.nv-right { border-color: var(--green, #22c55e); background: rgba(34, 197, 94, 0.15); }
+.nv-opt.nv-wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); }
+
+/* Tablas de las lecciones: en pantallas estrechas se desplazan dentro de su caja en vez de ensanchar la página */
+.grid > * { min-width: 0; }
+@media (max-width: 860px) {
+  .lesson-body table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+.nv-legend { margin: 8px 0 12px; padding-left: 18px; } .nv-legend li { margin: 2px 0; }
