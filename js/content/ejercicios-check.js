@@ -80,7 +80,7 @@
     'e5-3': { textos: [['Cadena que imprime Qiskit', ['001']]] },
     'e5-4': { campos: [['Desviación típica σ (aprox.)', 15.8, { tol: 0.3 }]], preguntas: [
       { p: '¿Indica un error en el hardware?', o: ['Sí', 'No: está a unas 1.9 σ, es normal'], a: 1 }] },
-    'e5-5': { estado: { n: 1, sol: 'h q[0];', permitidas: ['rz', 'sx', 'x'], qasm: true,
+    'e5-5': { estado: { n: 1, sol: 'rz(pi/2) q[0]; sx q[0]; rz(pi/2) q[0];', permitidas: ['rz', 'sx', 'x'], qasm: true,
       intro: 'Escribe la H usando <b>solo</b> <code>rz</code>, <code>sx</code> y <code>x</code> (el resultado debe ser |+⟩; la fase global no importa).' } },
     'e5-6': { preguntas: [
       { p: '¿Por qué falla?', o: ['Statevector solo admite operaciones unitarias y la medición no lo es', 'Falta importar Aer', 'measure_all necesita un registro clásico previo', 'El circuito es demasiado grande'], a: 0 },
@@ -161,6 +161,20 @@
       { p: '¿Qué dos roles encajan mejor?', o: ['Ingeniero/a de software cuántico y especialista en criptografía post-cuántica', 'Físico/a experimental y técnico/a de criogenia', 'Diseñador/a de chips y químico/a computacional'], a: 0 },
       { p: '¿Qué estudiarías primero?', o: ['Qiskit y álgebra lineal', 'Física de bajas temperaturas', 'Fabricación de semiconductores'], a: 0 }] },
     'e12-3': { rubrica: ['(1) Qué hace el proyecto, en una frase', '(2) Por qué es interesante o qué pregunta responde', '(3) Cómo lo hiciste: herramientas, hardware, parámetros', '(4) Resultados con una gráfica o tabla', '(5) Siguientes pasos o limitaciones'] },
+
+    // ---------------- Módulo 13
+    'e13-1': { preguntas: [
+      ['VPN con Diffie-Hellman clásico que transporta historiales médicos', 0], ['Web de citas con TLS que solo usa X25519', 0],
+      ['Firma del firmware de los equipos médicos con ECDSA', 1], ['Copias de seguridad cifradas con AES-256', 2], ['Contraseñas de los pacientes guardadas con Argon2id', 2],
+    ].map(([p, a]) => ({ p, o: ['Urgente (se puede cosechar hoy)', 'Planificar (firmas, con calendario)', 'No hace falta cambiarlo'], a })) },
+    'e13-2': { campos: [['X + Y (años)', 16], ['Años de exposición (X + Y − Z)', 4]],
+      preguntas: [{ p: '¿Tiene un problema el banco?', o: ['Sí: X + Y es mayor que Z', 'No: X es menor que Z', 'No se puede saber'], a: 0 }] },
+    'e13-3': { campos: [['Bytes que envía el cliente', 1216], ['Bytes que envía el servidor', 1120], ['Veces más que solo con X25519 (cliente)', 38]] },
+    'e13-4': { preguntas: [
+      { p: '¿Qué archivo es más urgente?', o: ['vpn.conf: intercambio de claves clásico que se puede cosechar', 'backup.sh: usa AES-256', 'nginx.conf: menciona X25519'], a: 0 },
+      { p: '¿Por qué nginx.conf sale como OK?', o: ['Porque X25519MLKEM768 es híbrido: hay que romper los dos', 'Porque nginx no cifra nada', 'Porque el escáner no lee archivos .conf'], a: 0 },
+      { p: '¿Hace falta un ordenador cuántico para romper MD5 (legacy.js)?', o: ['No: MD5 ya está roto con ordenadores normales', 'Sí: solo Shor lo rompe', 'MD5 es post-cuántico'], a: 0 }] },
+    'e13-5': { rubrica: ['(1) Tu punto de partida: perfil y lo que ya sabes', '(2) Qué estudiarás en cada trimestre', '(3) Al menos dos proyectos públicos para el portafolio', '(4) Los puestos a los que apuntarás', '(5) Cuántas horas por semana y cómo medirás tu avance'] },
   };
 
   QC.exerciseChecks = C;
@@ -169,8 +183,7 @@
     e.check = C[e.id] || null;
     if (e.check && e.check.estado) {
       const s = e.check.estado;
-      s.target = Q.statevector(Q.parseQASM(`qreg q[${s.n}]; ${s.sol}`)).amplitudes();
-      s.targetText = '|ψ⟩ = ' + Q.statevector(Q.parseQASM(`qreg q[${s.n}]; ${s.sol}`)).ket(3);
+      Object.assign(s, QC.learn.targetOf(s.n, s.sol)); // target + targetText (sin fase global)
     }
   }));
 })();

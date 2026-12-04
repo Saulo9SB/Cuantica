@@ -168,7 +168,7 @@
       ejemplos: 'Los navegadores modernos ya negocian claves híbridas con ML-KEM; Signal e iMessage usan protocolos post-cuánticos; existen redes de QKD en China y Europa.',
       mito: '"Los ordenadores cuánticos ya pueden romper RSA."',
       realidad: 'Aún no: harían falta miles de qubits lógicos. Pero los datos cifrados hoy pueden guardarse y descifrarse en el futuro, por eso la migración es urgente.',
-      practica: [['Laboratorio BB84', '#/lab/bb84'], ['Criptografía y Shor', '#/lab/cripto']],
+      practica: [['Laboratorio BB84', '#/lab/bb84'], ['Criptografía y Shor', '#/lab/cripto'], ['🛡️ Post-cuántica explicada (noticia de dic. 2026)', '#/postcuantica'], ['🎓 Módulo 13: ciberseguridad cuántica como profesión', '#/m/13']],
     },
     {
       id: 'quimica', icon: '🧪', t: 'Química y fármacos', madurez: 2, horizonte: '5–15 años para ventaja útil', s: 'Investigación activa',

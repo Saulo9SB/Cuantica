@@ -26,6 +26,7 @@
         <div class="row" style="margin-top:10px" id="gcats"><button class="btn btn-sm" data-c="">Todas</button>${CATS.map((c) => `<button class="btn btn-sm" data-c="${esc(c)}">${esc(c)} <span class="muted">${G.filter((g) => g.cat === c).length}</span></button>`).join('')}</div>
       </div>
       <div id="gbody" style="margin-top:16px"></div>`;
+    const inSrs = (g) => !!(QC.progress.srs && QC.progress.srs['g:' + g.es]);
     const filtered = () => {
       const q = norm($('#gq', el).value);
       return G.filter((g) => (!cat || g.cat === cat) && (!q || norm([g.es, g.en, g.def, g.simple, ...(g.alias || [])].join(' ')).includes(q)));
@@ -42,7 +43,9 @@
             <div class="row"><h3 style="margin:0">${esc(g.es)}</h3><span class="spacer"></span>${g.cat ? `<span class="tag">${esc(g.cat)}</span>` : ''}</div>
             <div class="en">${esc(g.en)}</div>
             ${g.simple ? `<p class="gl-simple"><b>En simple:</b> ${esc(g.simple)}</p>` : ''}
-            <p class="small gl-tech"><b>Técnico:</b> ${esc(g.def)}</p></div>`).join('')}</div>`).join('')}` : '<p class="muted">Sin resultados. Prueba con otra palabra o elige "Todas".</p>';
+            <p class="small gl-tech"><b>Técnico:</b> ${esc(g.def)}</p>
+            <div class="gl-actions">${inSrs(g) ? '<span class="small muted">🔁 En tu repaso</span>' : `<button class="btn btn-sm" data-srs="${esc(g.es)}" title="Te lo preguntaremos en el Repaso de hoy, cada vez más espaciado">＋ Al repaso</button>`}</div></div>`).join('')}</div>`).join('')}` : '<p class="muted">Sin resultados. Prueba con otra palabra o elige "Todas".</p>';
+        $$('[data-srs]', el).forEach((b) => (b.onclick = () => { QC.srsAdd('g:' + b.dataset.srs); b.outerHTML = '<span class="small muted">🔁 Añadido a tu repaso</span>'; }));
         $$('[data-az]', el).forEach((a) => (a.onclick = (e) => { e.preventDefault(); const t = document.getElementById('gl-' + a.dataset.az); if (t) t.scrollIntoView({ behavior: 'smooth' }); }));
       } else {
         if (!deck.length) deck = list.slice();
@@ -51,11 +54,14 @@
         $('#gbody', el).innerHTML = `<div style="max-width:600px;margin:0 auto"><div class="flash" id="fc" tabindex="0" role="button" aria-label="Voltear tarjeta"><div class="flash-inner">
           <div class="flash-face"><div><div class="small muted">¿Qué significa?</div><h2 style="margin:8px 0">${esc(g.es)}</h2><div class="en">${esc(g.en)}</div><p class="small muted">Piensa la respuesta y haz clic (o pulsa Espacio) para voltear</p></div></div>
           <div class="flash-face flash-back"><div><h3 style="margin-top:0">${esc(g.es)}</h3>${g.simple ? `<p>${esc(g.simple)}</p>` : ''}<p class="small muted">${esc(g.def)}</p></div></div></div></div>
-          <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="fp" aria-label="Anterior">←</button><span class="muted">${(idx % deck.length) + 1} / ${deck.length}</span><button class="btn" id="fn" aria-label="Siguiente">→</button><button class="btn" id="fs">🔀 Barajar</button></div>
-          <p class="small muted" style="text-align:center">Repaso activo: intentar recordar antes de ver la respuesta fija la memoria mucho mejor que releer.</p></div>`;
+          <div class="row fc-grade" style="justify-content:center;margin-top:14px"><span class="small muted">¿La sabías?</span><button class="btn btn-sm" id="fNo">❌ No lo sabía</button><button class="btn btn-sm" id="fYes">✅ Lo sabía</button></div>
+          <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="fp" aria-label="Anterior">←</button><span class="muted">${(idx % deck.length) + 1} / ${deck.length}</span><button class="btn" id="fn" aria-label="Siguiente">→</button><button class="btn" id="fs">🔀 Barajar</button></div>
+          <p class="small muted" style="text-align:center">Repaso activo: intentar recordar antes de ver la respuesta fija la memoria mucho mejor que releer. Las que marques con «No lo sabía» pasan a tu <a href="#/repaso">🔁 Repaso de hoy</a>.</p></div>`;
         const fc = $('#fc', el);
         fc.onclick = () => fc.classList.toggle('flipped');
         fc.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fc.classList.toggle('flipped'); } };
+        $('#fNo', el).onclick = () => { QC.srsAdd('g:' + g.es); UI.toast('🔁 «' + g.es + '» añadido a tu repaso'); idx = (idx + 1) % deck.length; draw(); };
+        $('#fYes', el).onclick = () => { if (inSrs(g)) QC.srsGrade('g:' + g.es, true); idx = (idx + 1) % deck.length; draw(); };
         $('#fp', el).onclick = () => { idx = (idx - 1 + deck.length) % deck.length; draw(); };
         $('#fn', el).onclick = () => { idx = (idx + 1) % deck.length; draw(); };
         $('#fs', el).onclick = () => { deck = list.slice().sort(() => Math.random() - 0.5); idx = 0; draw(); };
@@ -73,6 +79,11 @@
     const nEv = E.reduce((a, e) => a + e.events.length, 0);
     el.innerHTML = `<div class="page-head"><h1>🕰️ Historia y personas</h1></div>
       <p class="muted" style="font-size:1.05rem">Las ideas de este curso tienen nombres y apellidos. Aquí tienes <b>${nEv} momentos clave</b> en <b>${E.length} etapas</b> y <b>${P.length} personas</b>, explicados de forma sencilla: qué pasó y por qué te importa hoy. Para la versión larga, lee el <a href="#/m/11">módulo 11</a>.</p>
+      ${QC.pqc ? `<div class="card pq-news">
+        <div class="pq-news-tag">📰 En las noticias · diciembre de 2026</div>
+        <h3>${esc(QC.pqc.noticia.titular)}</h3>
+        <p><b>¿Ya descifran contraseñas las computadoras cuánticas?</b> ${QC.pqc.noticia.corto}</p>
+        <div class="row"><a class="btn btn-sm btn-primary" href="#/postcuantica">🛡️ Entiende la noticia y qué es la criptografía post-cuántica</a><button class="btn btn-sm" id="goPqc">📍 Ver el hito de 2026 en la línea de tiempo</button></div></div>` : ''}
       <div class="era-nav" role="navigation" aria-label="Etapas">${E.map((e, i) => `<a href="#era-${e.id}" data-era="${e.id}" class="era-chip"><span>${e.icon}</span><b>${esc(e.years)}</b><small>${esc(e.title)}</small></a>`).join('')}<a href="#personas" data-era="personas" class="era-chip"><span>👩‍🔬</span><b>Personas</b><small>${P.length} biografías</small></a></div>
       <div class="row" style="margin:6px 0 10px"><span class="small muted">Cada hito se despliega con un clic.</span><span class="spacer"></span><button class="btn btn-sm" id="expAll">➕ Desplegar todo</button><button class="btn btn-sm" id="colAll">➖ Plegar todo</button></div>
       ${E.map((e, i) => `<section class="era" id="era-${e.id}">
@@ -106,6 +117,11 @@
     $('#pq', el).oninput = drawPeople;
     $$('[data-a]', el).forEach((b) => (b.onclick = () => { area = b.dataset.a; $$('[data-a]', el).forEach((x) => x.classList.toggle('btn-primary', x === b)); drawPeople(); }));
     $$('[data-era]', el).forEach((a) => (a.onclick = (e) => { e.preventDefault(); const t = document.getElementById(a.dataset.era === 'personas' ? 'personas' : 'era-' + a.dataset.era); if (t) t.scrollIntoView({ behavior: 'smooth' }); }));
+    const goPqc = $('#goPqc', el);
+    if (goPqc) goPqc.onclick = () => {
+      const d = $$('#era-ventaja details.ev', el).find((x) => x.querySelector('.ev-y').textContent === '2026');
+      if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    };
     $('#expAll', el).onclick = () => $$('details.ev', el).forEach((d) => (d.open = true));
     $('#colAll', el).onclick = () => $$('details.ev', el).forEach((d) => (d.open = false));
     drawPeople();
@@ -343,7 +359,7 @@ python ejemplos/01_bell.py`, 'bash')}
     if (nr) next.push(['🏆', `Intenta el reto <b>${esc(nr.title)}</b>`, ['', 'Fácil', 'Medio', 'Difícil'][nr.level] + ' · +20 XP', `#/lab/compositor?reto=${nr.id}`]);
     const nlab = labs.find((k) => !P.labs[k]);
     if (nlab) next.push([QC.labs[nlab].icon, `Explora el laboratorio <b>${esc(QC.labs[nlab].title)}</b>`, '+15 XP', `#/lab/${nlab}`]);
-    const curM = nl ? nl.m.id : 12;
+    const curM = nl ? nl.m.id : QC.modules[QC.modules.length - 1].id;
     const nex = EX.find((e) => !P.ex[e.id] && e.m <= curM);
     if (nex) next.push(['✏️', `Practica: <b>${nex.t}</b>`, `Ejercicio del módulo ${nex.m}`, `#/ejercicios?m=${nex.m}&e=${nex.id}`]);
     // Insignias
@@ -352,10 +368,13 @@ python ejemplos/01_bell.py`, 'bash')}
     const BADGES = [
       ['🐣', 'Primer qubit', 'Completa tu primera lección', Object.keys(P.lessons).length >= 1],
       ['📚', 'Constante', 'Completa 25 lecciones', Object.keys(P.lessons).length >= 25],
-      ['🎓', 'Curso completo', 'Completa las 67 lecciones', Object.keys(P.lessons).length >= L.length],
+      ['🎓', 'Curso completo', `Completa las ${L.length} lecciones`, L.every((l) => P.lessons[l.id])],
       ['🌀', 'Superposición', 'Supera el reto "Moneda cuántica"', !!P.retos.r2],
       ['🔗', 'Entrelazador/a', 'Crea un estado de Bell (reto 8)', !!P.retos.r8],
-      ['🏆', 'Retador/a', 'Supera los 16 retos', Object.keys(P.retos).length >= R.length],
+      ['🏆', 'Retador/a', `Supera los ${R.length} retos`, R.every((r) => P.retos[r.id])],
+      ['✂️', 'Minimalista', 'Supera todos los retos «Optimiza»', R.filter((r) => r.tipo === 'optimiza').every((r) => P.retos[r.id])],
+      ['🐞', 'Cazabugs', 'Supera todos los retos «Encuentra el error»', R.filter((r) => r.tipo === 'depura').every((r) => P.retos[r.id])],
+      ['🔁', 'Memoria de acero', 'Repasa 7 días seguidos', QC.learn.srs.streak(P.srsLog || {}) >= 7],
       ['🧪', 'Explorador/a', 'Visita todos los laboratorios', labs.every((k) => P.labs[k])],
       ['💯', 'Perfeccionista', 'Saca 100 % en algún test', Object.values(P.quizzes).some((v) => v === 100)],
       ['🎯', 'Examen final', 'Aprueba el examen final (≥ 70 %)', (P.quizzes.final || 0) >= 70],
@@ -397,7 +416,7 @@ python ejemplos/01_bell.py`, 'bash')}
     };
     $('#imp', el).onchange = (e) => {
       const f = e.target.files[0]; if (!f) return;
-      f.text().then((t) => { try { const d = JSON.parse(t); ['lessons', 'checks', 'quizzes', 'labs', 'retos', 'ex'].forEach((k) => (P[k] = d[k] && typeof d[k] === 'object' ? d[k] : {})); QC.save(); QC.pages.progreso(el); UI.toast('✅ Progreso importado'); } catch { UI.toast('❌ Archivo no válido'); } });
+      f.text().then((t) => { try { const d = JSON.parse(t); ['lessons', 'checks', 'quizzes', 'labs', 'retos', 'ex', 'srs', 'srsLog'].forEach((k) => (P[k] = d[k] && typeof d[k] === 'object' ? d[k] : {})); P.placement = d.placement && typeof d.placement === 'object' ? d.placement : null; QC.save(); QC.pages.progreso(el); UI.toast('✅ Progreso importado'); } catch { UI.toast('❌ Archivo no válido'); } });
     };
     $('#rst', el).onclick = () => { if (confirm('¿Seguro que quieres borrar todo tu progreso?')) QC.resetProgress(); };
   };

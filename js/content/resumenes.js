@@ -169,6 +169,21 @@
       ideas: ['Publica en GitHub con un README claro.', 'Empieza pequeño y termina lo que empiezas.', 'Documenta qué aprendiste y qué falló.'] },
     '12-5': { simple: 'El campo avanza rápido: corrección de errores, más qubits lógicos y criptografía post-cuántica son las áreas clave de los próximos años. Mantente al día con fuentes fiables.',
       ideas: ['Desconfía de titulares exagerados.', 'Sigue arXiv (quant-ph), blogs de IBM/Google y conferencias.', 'Lo que aprendiste aquí seguirá siendo válido.'] },
+
+    // ---------------- Módulo 13: Ciberseguridad cuántica ----------------
+    '13-1': { simple: 'La ciberseguridad cuántica protege la información en un mundo con ordenadores cuánticos. La mayor parte del trabajo es cambiar el cifrado actual por criptografía post-cuántica antes de que sea tarde.',
+      ideas: ['Cuatro frentes: defenderse de los cuánticos (PQC), usar la física cuántica (QKD), criptoanálisis y proteger los propios ordenadores cuánticos.', 'Hay plazos oficiales: 2030 y 2035.', 'No hace falta ser físico: la mayoría de los puestos son de ingeniería de seguridad.'],
+      analogia: 'Como cuando hubo que adaptar todos los ordenadores al año 2000: un cambio enorme, con fecha límite, que necesita a mucha gente que sepa hacerlo.' },
+    '13-2': { simple: 'Primero, ser buen profesional de seguridad (redes, sistemas, criptografía aplicada). Después, lo cuántico justo para entender el riesgo y la criptografía post-cuántica práctica.',
+      ideas: ['Lo imprescindible: TLS, PKI, hashes, firmas y qué rompen Shor y Grover.', 'Para destacar: retículos, implementación segura y normas (NIST, CNSA 2.0, UE).', 'Saber explicar el riesgo sin exagerar es una habilidad clave.'] },
+    '13-3': { simple: 'Una migración real empieza por un inventario de toda la criptografía, prioriza lo que se puede "cosechar" hoy y deja todo preparado para poder cambiar de algoritmo rápido.',
+      ideas: ['Inventario (CBOM) → riesgo → prioridades → pilotos → despliegue → vigilancia.', 'Teorema de Mosca: si X + Y > Z, vas tarde.', 'Primero el intercambio de claves (híbrido); después las firmas de larga vida.'] },
+    '13-4': { simple: 'Un algoritmo seguro puede fallar por cómo se programa (canales laterales), la criptografía cuántica también se ha hackeado en la práctica y la IA acelera los descubrimientos.',
+      ideas: ['KyberSlash (2024): el tiempo de cálculo filtraba la clave.', 'QKD: la teoría es segura, los aparatos no son perfectos (cegado de detectores).', 'Respuesta: tiempo constante, híbridos, diversidad y agilidad criptográfica.'] },
+    '13-5': { simple: 'Con OpenSSL, OpenSSH, el navegador y Wireshark puedes comprobar en minutos si una web o un servidor ya usa criptografía post-cuántica.',
+      ideas: ['openssl s_client -groups X25519MLKEM768 dice qué intercambio acepta un servidor.', 'Muchas webs ya acuerdan claves post-cuánticas, pero sus certificados siguen siendo clásicos.', 'Un laboratorio casero con nginx y OpenSSL 3.5 ya es un proyecto de portafolio.'] },
+    '13-6': { simple: 'En unos 12 meses, con 6–8 horas por semana, puedes pasar de los fundamentos de seguridad a tu primer puesto, si construyes un portafolio público.',
+      ideas: ['Meses 1–3 seguridad, 4–6 cuántica, 7–9 PQC práctica, 10–12 especialización.', 'Aún no hay una certificación PQC de referencia: valen los proyectos.', 'Comunidades: NIST, Open Quantum Safe, IACR, CTF de criptografía.'] },
   };
   window.QC.summaries = S;
 })();

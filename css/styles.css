@@ -526,6 +526,119 @@ details.ev[open] > summary::after { content: '－'; }
   .ev-body { padding-left: 14px; }
 }
 
+/* ---------- Aprendizaje: autocorrección, objetivos, repaso y prueba de nivel ---------- */
+.warn-txt { color: var(--amber); font-weight: 600; }
+.bad-txt { color: var(--red); font-weight: 600; }
+/* Ejercicios que se corrigen solos */
+.ex-check { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed rgba(139, 92, 246, 0.45); background: var(--grad-soft); }
+.ex-check-h { font-weight: 700; font-size: 0.92rem; margin-bottom: 8px; }
+.chk-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 190px); gap: 10px; align-items: center; margin: 6px 0; color: var(--text); }
+.chk-field input { width: 100%; }
+.chk-fmt { margin: 2px 0 6px; font-size: 0.78rem; }
+.chk-q { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px 10px; margin: 8px 0; background: var(--panel); }
+.chk-q legend { font-weight: 600; font-size: 0.9rem; padding: 0 4px; color: var(--text); }
+.chk-opt { display: flex; gap: 8px; align-items: flex-start; padding: 4px 2px; color: var(--text); cursor: pointer; }
+.chk-opt input { margin-top: 3px; accent-color: var(--accent); }
+.chk-estado .ket-out { margin: 4px 0; }
+.chk-qasm { width: 100%; font-family: var(--mono); font-size: 0.85rem; line-height: 1.5; background: #0b0e1f; color: #e2e5ff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; resize: vertical; tab-size: 2; }
+.ex-check .ok { border-color: var(--green) !important; box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35); }
+.ex-check .bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.35); }
+.chk-msg { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.goal-issues { margin: 6px 0 0; padding-left: 20px; font-size: 0.86rem; color: var(--amber); width: 100%; }
+/* Compositor en modo objetivo (retos y ejercicios) */
+.goal-box { margin-bottom: 16px; background: var(--grad-soft); }
+.goal-box[data-tipo='optimiza'] { border-color: rgba(34, 211, 238, 0.45); }
+.goal-box[data-tipo='depura'] { border-color: rgba(248, 113, 113, 0.45); }
+.goal-box[data-tipo='hardware'] { border-color: rgba(251, 191, 36, 0.45); }
+.goal-desc { margin: 8px 0; }
+.goal-desc pre { max-height: 220px; overflow: auto; }
+.goal-rules { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.goal-rules .tag, .rule-tag { color: var(--text); border-color: rgba(139, 92, 246, 0.45); }
+.goal-status { margin-top: 8px; min-height: 1.4em; }
+#gateCount { margin-left: 4px; }
+/* Retos por tipo */
+.reto-tabs { margin: 6px 0 4px; }
+.reto-sec h2 { margin-top: 26px; }
+.reto-card[data-tipo='optimiza'] { border-top: 3px solid var(--accent-2); }
+.reto-card[data-tipo='depura'] { border-top: 3px solid var(--red); }
+.reto-card[data-tipo='hardware'] { border-top: 3px solid var(--amber); }
+/* Avisos de inicio y módulo recomendado */
+.cta-list { display: grid; gap: 10px; margin-top: 16px; }
+.card.cta-card { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 14px 18px; color: var(--text); }
+.cta-card > span:nth-child(2) { flex: 1 1 260px; min-width: 0; }
+.cta-card .spacer { display: none; }
+a.cta-card:hover { text-decoration: none; }
+.cta-ico { font-size: 1.8rem; }
+.module-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.35), var(--shadow); }
+.rec-tag { color: var(--accent-2); border-color: rgba(34, 211, 238, 0.45); margin-right: 6px; }
+.recommended-box { background: var(--grad-soft); border-color: var(--accent); }
+.nav .badge-due { color: #fff; background: var(--accent); border-radius: 999px; padding: 1px 7px; font-weight: 700; }
+.nav .badge-due[hidden] { display: none; }
+/* Repaso espaciado */
+.gl-actions { margin-top: 8px; display: flex; justify-content: flex-end; }
+.srs-boxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; text-align: center; }
+.srs-box { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.srs-bar { width: 100%; max-width: 54px; height: 90px; border-radius: 8px; background: var(--panel-2); display: flex; align-items: flex-end; overflow: hidden; }
+.srs-bar i { display: block; width: 100%; background: var(--grad); min-height: 2px; }
+.srs-flash h2 { font-size: 1.7rem; }
+/* Prueba de nivel */
+.opt-idk { border-style: dashed; color: var(--muted); }
+.pl-table td, .pl-table th { padding: 6px 10px; text-align: left; }
+.pl-table tr.pl-start td { background: var(--grad-soft); }
+@media (max-width: 700px) {
+  .chk-field { grid-template-columns: 1fr; gap: 4px; }
+  .srs-boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media print { .ex-check button, .chk-msg { display: none !important; } }
+
+/* ---------- Criptografía post-cuántica (#/postcuantica) y noticia en la historia ---------- */
+.mono { font-family: var(--mono); }
+.ok-txt { color: var(--green); }
+tr.hl td { background: rgba(139, 92, 246, 0.14); }
+.pq-news { border-left: 4px solid var(--amber); background: linear-gradient(135deg, rgba(251, 191, 36, 0.10), rgba(139, 92, 246, 0.08)); margin: 14px 0; }
+.pq-news h3 { margin: 6px 0 8px; }
+.pq-news-tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; color: var(--amber); text-transform: uppercase; }
+.pq-answer { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center; border-left: 4px solid var(--green); margin: 14px 0; }
+.pq-answer-q { font-weight: 700; font-size: 1.05rem; }
+.pq-answer-a { grid-row: span 2; order: -1; font-size: 2rem; font-weight: 800; color: var(--green); padding: 0 6px; }
+.pq-answer p { margin: 0; }
+.pq-headline { font-size: 1.05rem; font-weight: 600; color: var(--accent-2); }
+.pq-st { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid var(--border); white-space: nowrap; }
+.pq-ya { color: var(--green); border-color: rgba(52, 211, 153, 0.45); }
+.pq-curso { color: var(--amber); border-color: rgba(251, 191, 36, 0.45); }
+.pq-futuro { color: var(--blue); border-color: rgba(96, 165, 250, 0.45); }
+.pq-ok { color: var(--accent-2); border-color: rgba(34, 211, 238, 0.45); }
+.pq-rumor { color: var(--muted); border-style: dashed; }
+.pq-ico { font-size: 1.6rem; line-height: 1; }
+.pq-pill { margin-left: auto; padding: 1px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: var(--panel-2); color: var(--accent-2); white-space: nowrap; }
+.pq-mitos summary { display: flex; gap: 10px; align-items: center; }
+.pq-app-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pq-app-head h3 { margin: 0; font-size: 1.02rem; }
+.pq-swap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; font-family: var(--mono); font-size: 0.8rem; }
+.pq-old { padding: 2px 8px; border-radius: 6px; background: rgba(248, 113, 113, 0.12); color: var(--red); text-decoration: line-through; text-decoration-color: rgba(248, 113, 113, 0.5); }
+.pq-new { padding: 2px 8px; border-radius: 6px; background: rgba(52, 211, 153, 0.12); color: var(--green); }
+.pq-code h3 { margin: 18px 0 4px; font-size: 1.02rem; }
+.pq-code p { margin: 0 0 6px; }
+.pq-cta { margin-top: 18px; }
+.lwe h4 { margin: 10px 0 6px; }
+.lwe-ctrl { gap: 14px; align-items: center; }
+.lwe-ctrl select { margin-left: 4px; }
+.lwe-grid { align-items: start; }
+.lwe-tab-wrap { overflow-x: auto; }
+.lwe-tab { font-family: var(--mono); font-size: 0.82rem; border-collapse: collapse; }
+.lwe-tab th, .lwe-tab td { padding: 2px 9px; text-align: right; }
+.lwe-tab .lwe-b { color: var(--accent-2); font-weight: 700; border-left: 1px solid var(--border); }
+.lwe-tab .lwe-e { color: var(--pink); }
+.lwe-tab tr.sel td { background: rgba(34, 211, 238, 0.14); }
+.lwe-sk { font-size: 1.05rem; }
+.lwe-line { width: 100%; max-width: 520px; height: auto; display: block; }
+.lwe-line .z0 { fill: rgba(52, 211, 153, 0.25); }
+.lwe-line .z1 { fill: rgba(251, 191, 36, 0.28); }
+.lwe-line text { font-size: 10px; fill: var(--muted); font-family: var(--mono); }
+.lwe-line .lab { fill: var(--text); font-weight: 700; }
+.lwe-line .mk { stroke: var(--accent); fill: var(--accent); stroke-width: 2; }
+.lwe-line .mk-t { fill: var(--accent); font-weight: 700; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .lab-layout { grid-template-columns: minmax(0, 1fr); }

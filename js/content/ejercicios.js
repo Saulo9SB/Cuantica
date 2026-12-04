@@ -436,5 +436,43 @@ print(backend.name, job.result()[0].data.meas.get_counts())` } },
         pista: 'Un buen README responde: qué, por qué, cómo, resultados y siguientes pasos.',
         sol: 'Ejemplo: <b>"Grover en hardware real"</b>. (1) Qué: búsqueda de 2 y 3 qubits en IBM Quantum. (2) Por qué: medir cuánto degrada el ruido la ventaja. (3) Cómo: Qiskit, transpilación nivel 3, 4000 shots, mitigación de lectura. (4) Resultados: gráfica de P(éxito) ideal frente a real según la profundidad. (5) Siguientes pasos: probar con supresión dinámica de errores. Súbelo a GitHub con un notebook reproducible.' },
     ] },
+
+    // ------------------------------------------------------------------
+    { m: 13, items: [
+      { id: 'e13-1', tipo: 'concepto', nivel: 1, t: '¿Qué migrarías primero?',
+        q: 'Eres el especialista de un hospital. Clasifica cada sistema: <b>urgente</b> (se puede grabar hoy y descifrar mañana), <b>planificar</b> (firmas que hay que cambiar con calendario) o <b>no hace falta</b> cambiarlo.',
+        pista: 'Pregúntate dos cosas: ¿usa RSA o curvas elípticas? Y si es así, ¿protege secretos que alguien pueda grabar hoy?',
+        sol: 'Urgente: la <b>VPN con Diffie-Hellman clásico</b> que transporta historiales y la <b>web de citas con TLS que solo usa X25519</b> (ambas se pueden cosechar). Planificar: la <b>firma del firmware</b> de los equipos médicos con ECDSA (larga vida, pero una firma solo hay que romperla en el momento). No hace falta: las <b>copias con AES-256</b> y las <b>contraseñas con Argon2id</b>.' },
+      { id: 'e13-2', tipo: 'lapiz', nivel: 1, t: 'El teorema de Mosca con números',
+        q: 'Un banco guarda contratos que deben seguir secretos <b>X = 10 años</b>. Su migración durará <b>Y = 6 años</b>. Estima que un ordenador cuántico capaz de romper RSA llegará en <b>Z = 12 años</b>. Calcula X + Y y cuántos años de exposición habría (X + Y − Z).',
+        pista: 'Mosca: si X + Y > Z, hay un problema. La diferencia son los años en que los datos estarían expuestos.',
+        sol: 'X + Y = 10 + 6 = <b>16</b> > 12, así que hay un problema: los contratos cifrados al final de la migración quedarían expuestos durante <b>16 − 12 = 4 años</b>. Soluciones: empezar ya, acortar Y priorizando lo cosechable (intercambio de claves híbrido) o reducir X (no guardar datos más tiempo del necesario).' },
+      { id: 'e13-3', tipo: 'lapiz', nivel: 2, t: '¿Cuánto pesa el saludo híbrido?',
+        q: 'En TLS con X25519MLKEM768, el cliente envía su clave pública X25519 (32 bytes) y la de ML-KEM-768 (1 184 bytes). El servidor responde con su clave X25519 (32 bytes) y la cápsula de ML-KEM (1 088 bytes). ¿Cuántos bytes envía cada uno? ¿Cuántas veces más que solo con X25519 envía el cliente?',
+        pista: 'Suma las dos partes de cada lado. Con X25519 solo, el cliente enviaría 32 bytes.',
+        sol: 'Cliente: 32 + 1 184 = <b>1 216 bytes</b>. Servidor: 32 + 1 088 = <b>1 120 bytes</b>. El cliente envía 1 216 / 32 = <b>38 veces</b> más. Por eso el primer mensaje puede no caber en un solo paquete y algunos equipos de red antiguos fallan: hay que probarlo antes de desplegar.' },
+      { id: 'e13-4', tipo: 'codigo', nivel: 2, t: 'Tu primer inventario criptográfico',
+        q: 'Ejecuta el escáner de la <a href="#/m/13/l/3">lección 13.3</a>. ¿Qué archivo es más urgente y por qué? ¿Por qué <code>nginx.conf</code> sale como OK aunque contiene «X25519»? ¿Hace falta un ordenador cuántico para romper lo que usa <code>legacy.js</code>? Este fragmento reproduce la clasificación línea a línea.',
+        pista: 'Fíjate en la columna de riesgo: «cosechable» es la palabra clave.',
+        sol: '<b>vpn.conf</b> es el más urgente: usa un intercambio de claves Diffie-Hellman clásico (<code>modp2048</code>), y el tráfico de la VPN se puede grabar hoy y descifrar en el futuro. <b>nginx.conf</b> usa <code>X25519MLKEM768</code>, que es híbrido: habría que romper X25519 y ML-KEM a la vez. <b>legacy.js</b> usa MD5, que ya está roto con ordenadores normales: hay que cambiarlo aunque nunca existan ordenadores cuánticos. Reto extra: añade una regla para detectar <code>Ed25519</code> en los archivos <code>.pub</code> de SSH.',
+        code: { lang: 'python', src: `import re
+
+# Clasifica una línea de configuración, como hace el escáner de la lección 13.3
+def riesgo(linea):
+    if re.search(r"ML-?KEM|ML-?DSA|SLH-?DSA", linea, re.I):
+        return "OK (post-cuántico o híbrido)"
+    if re.search(r"X25519|ECDH|modp", linea, re.I):
+        return "ALTO (cosechable)"
+    if re.search(r"\\bMD5\\b|\\bSHA-?1\\b", linea, re.I):
+        return "ALTO (roto sin cuántica)"
+    return "sin criptografía reconocida"
+
+for linea in ["ike=aes256-sha256-modp2048", "ssl_ecdh_curve X25519MLKEM768:X25519;", "createHash('MD5')"]:
+    print(f"{linea:<40} → {riesgo(linea)}")` } },
+      { id: 'e13-5', tipo: 'concepto', nivel: 2, t: 'Tu plan personal de 12 meses',
+        q: 'Escribe tu propio plan para llegar a especialista en ciberseguridad cuántica, partiendo de tu perfil actual (lección 13.6).',
+        pista: 'Un buen plan dice de dónde partes, qué estudiarás cada trimestre, qué proyectos publicarás y a qué puestos apuntas.',
+        sol: 'Ejemplo (desarrolladora web): <b>Partida</b>: JavaScript y Git, poca criptografía. <b>Meses 1–3</b>: redes, TLS y <i>Cryptography I</i>; proyecto: "HTTPS explicado con Wireshark". <b>Meses 4–6</b>: módulos 1–4, 7 y 8 de este curso; proyecto: BB84 con espía. <b>Meses 7–9</b>: OpenSSL 3.5, TLS híbrido, inventario; proyecto: escáner con salida CBOM. <b>Meses 10–12</b>: plan de migración de una empresa ficticia y contribución a Open Quantum Safe; candidaturas a <i>PQC Engineer</i> y <i>Cryptography Engineer</i>. <b>Constancia</b>: 7 horas por semana y un artículo al mes.' },
+    ] },
   ];
 })();

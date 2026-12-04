@@ -52,18 +52,42 @@ Prerrequisito mínimo: saber programar algo básico (cualquier lenguaje) y álge
 ### RF-03 Retos prácticos
 
 - Ejercicios del tipo "construye un circuito que produzca este estado" verificados automáticamente comparando vectores de estado (hasta fase global).
+- Cuatro tipos de reto, en pestañas: **🎯 Construye el estado** (desde |0…0⟩), **✂️ Optimiza** (se carga un circuito que ya alcanza el objetivo con demasiadas compuertas; hay que bajar del máximo), **🐞 Encuentra el error** (se carga un circuito con un fallo; hay que arreglarlo) y **🔧 Hardware real** (solo compuertas nativas, p. ej. RZ, √X, X y CNOT, y/o conectividad lineal q0–q1–q2).
+- En el compositor, el reto muestra sus reglas como etiquetas, un contador de compuertas, la paleta limitada a las compuertas permitidas, un botón para restaurar el circuito inicial y, si el estado es correcto pero se incumple una regla, cuál y por qué. Si las probabilidades ya coinciden, avisa de que solo falta un signo o una fase.
+- El objetivo se muestra sin fase global (la primera amplitud real y positiva).
+- Ver la solución la carga en el circuito, pero esa solución mostrada no suma XP: hay que limpiar y construirla.
 
 ### RF-03b Ejercicios resueltos
 
 - Al menos 5 ejercicios por módulo técnico (1–10, 12) y 3 de historia, de cuatro tipos: lápiz y papel, código (Python/QASM), compositor y concepto.
 - Cada ejercicio tiene nivel (básico, intermedio, avanzado), pista y solución desplegables; la solución puede incluir código ejecutable y un circuito interactivo que se abre en el compositor.
-- Filtros por módulo y tipo; enlace desde la página de cada módulo y desde el buscador; marcar como resuelto suma XP.
+- Filtros por módulo y tipo; enlace desde la página de cada módulo y desde el buscador.
+- **Autocorrección de los 67 ejercicios** (recuadro "🧪 Comprueba tu respuesta" y botón Comprobar, también con Enter):
+  - respuestas numéricas que aceptan formas equivalentes (`0.5`, `0,5`, `1/2`, `50 %`, `√3/2`, `sqrt(3)/2`, `pi/3`, `60°`) con un margen de redondeo, evaluadas con una lista blanca de caracteres (nunca código arbitrario);
+  - respuestas cortas de texto (p. ej. bits `001`, sin importar `|⟩` ni espacios);
+  - opción múltiple, también con varias respuestas correctas;
+  - circuitos: se escriben en OpenQASM en la tarjeta o se resuelven en el compositor (`#/lab/compositor?ex=ID`, que se corrige solo); se compara el vector de estado y reglas como máximo de compuertas, compuertas permitidas, "al menos 2 CNOT" o medir todos los qubits;
+  - autoevaluación con criterios en el proyecto final.
+- Cada parte se marca en verde o rojo; tras dos fallos aparece "Abrir la pista"; al acertar se suma el XP y se abre la solución para comparar el razonamiento.
 
 ### RF-03c Botones de ayuda "¿Qué tengo que hacer?"
 
 - Cada laboratorio, reto, ejercicio, test, pregunta rápida, lección, el manual y las páginas de listado tienen un botón **ℹ️** que abre un panel con el mismo formato: 🎯 objetivo, 👣 pasos (con los nombres reales de los botones), ✅ cómo sé que lo hice bien, 💡 consejos, nivel, tiempo estimado y XP.
 - La ayuda de cada reto se genera a partir del propio reto: desglose del estado objetivo (resultado, probabilidad y signo/fase), consejos según la dificultad y una mini-pista opcional con los tipos de compuerta de la solución.
 - El panel es accesible: se cierra con Esc, con ✕, con clic fuera o al navegar; mantiene el foco dentro mientras está abierto y lo devuelve al botón al cerrarse.
+
+### RF-03d Repaso espaciado ("Repaso de hoy")
+
+- Las preguntas falladas de los tests y de las preguntas rápidas, y los términos del glosario marcados como "No lo sabía" (tarjetas) o "＋ Al repaso" (lista), entran en un mazo de repaso.
+- Sistema de cajas de Leitner: caja 1 = hoy; cada acierto sube una caja y aleja el próximo repaso (1, 3, 7, 16 y 35 días); un fallo la devuelve a la caja 1.
+- Página `#/repaso`: tarjetas pendientes, total, racha de días, gráfico de cajas, sesiones de hasta 20 tarjetas (las falladas se repiten una vez al final), atajos de teclado (1–6, Espacio, Enter) y resumen con la fecha del próximo repaso. Botón para añadir 10 términos básicos.
+- Contador de pendientes en el menú y aviso en la página de inicio. El repaso no da XP.
+
+### RF-03e Prueba de nivel inicial
+
+- Página `#/nivel`: 14 preguntas (una o dos por módulo, del 1 al 10), una por pantalla, con opción "🤷 No lo sé" y "Terminar ya".
+- Recomienda empezar por el primer módulo con un fallo o un "No lo sé"; si se acierta todo, los temas finales, los retos de hardware y el examen final.
+- Muestra el resultado por módulo y las respuestas correctas; el módulo recomendado queda marcado con 🧭 en la ruta y se guarda en el progreso. Aviso en el inicio para quien aún no ha empezado.
 
 ### RF-04 Tests
 
@@ -85,7 +109,8 @@ Prerrequisito mínimo: saber programar algo básico (cualquier lenguaje) y álge
 
 - XP por lección, pregunta rápida, ejercicio, test, laboratorio y reto. Nivel del **1 al 100** calculado a partir del XP.
 - Página de progreso con desglose de XP por categoría, próximo rango y XP que falta, "tu siguiente paso" recomendado (lección, test, reto, laboratorio, ejercicio) e insignias.
-- Progreso guardado en `localStorage` (sin cuentas, sin servidor). Opción de reiniciar, exportar e importar.
+- Progreso guardado en `localStorage` (sin cuentas, sin servidor). Opción de reiniciar, exportar e importar (incluye el mazo de repaso, su historial y la prueba de nivel).
+- Insignias nuevas: Minimalista (todos los retos "Optimiza"), Cazabugs (todos los "Encuentra el error") y Memoria de acero (7 días seguidos de repaso).
 
 ## 4. Requerimientos no funcionales
 
@@ -107,9 +132,12 @@ js/ui.js                Utilidades de UI: resaltado de código, histogramas, esf
 js/content/*.js         Contenido: módulos, tests, historia, glosario, recursos, retos, ejercicios,
                         compuertas, ayudas, resúmenes de lección, Explorar
 js/labs/*.js            Laboratorios interactivos
-js/pages.js             Página de ejercicios resueltos
+js/aprendizaje.js       Lógica de aprendizaje sin DOM: respuestas numéricas, verificación de circuitos
+                        con reglas, repaso espaciado (Leitner) y objetivos sin fase global
+js/pages.js             Página de ejercicios resueltos y autocorrección
 js/pages-manual.js      Manual de compuertas
 js/pages-explorar.js    Glosario, historia, aplicaciones, recursos, progreso
+js/pages-aprendizaje.js Repaso de hoy y prueba de nivel
 js/app.js               Enrutador por hash (#/...), progreso, tests
 ejemplos/*.py           Scripts Qiskit reales
 tests/                  Pruebas del simulador y del contenido (Node.js) y de los ejemplos (Python)
@@ -124,15 +152,17 @@ tests/                  Pruebas del simulador y del contenido (Node.js) y de los
 - [x] BB84 con Eve activada muestra QBER ≈ 25 % (medido: 24.6 % en 200 ejecuciones).
 - [x] Grover con 3 qubits alcanza >94 % de probabilidad tras 2 iteraciones (medido: 94.5 %).
 - [x] Los 12 tests de módulo y el examen final funcionan y guardan puntuación (133 preguntas).
-- [x] Los 16 retos se verifican automáticamente.
+- [x] Los 33 retos (16 de construir, 6 de optimizar, 6 de encontrar el error y 5 de hardware real) se verifican automáticamente: cada solución cumple sus reglas, el circuito inicial de "Optimiza" alcanza el objetivo pero se pasa del máximo, el de "Encuentra el error" no lo alcanza, y la solución mostrada no suma XP.
 - [x] Las 23 pruebas del simulador pasan en Node.js.
-- [x] Los 67 ejercicios se muestran, sus 13 circuitos de solución se dibujan y todos se pueden marcar como resueltos.
+- [x] Los 67 ejercicios se muestran y sus 13 circuitos de solución se dibujan. Los 67 aceptan su respuesta correcta y rechazan una vacía, en la página y en la prueba de contenido; los 7 de circuito también se resuelven en el compositor.
+- [x] El repaso espaciado programa bien las cajas (caja 2 → mañana, caja 3 → 3 días, fallo → hoy), la racha cuenta días seguidos y una sesión completa termina con su resumen; las 312 tarjetas posibles (preguntas de test, preguntas rápidas y términos) se resuelven.
+- [x] La prueba de nivel recomienda el módulo del primer fallo o "No lo sé" y lo marca en la ruta.
 - [x] Paso a paso del GHZ de 3 qubits: 4 estados (inicio + 3 columnas) con el aviso de entrelazamiento correcto; la matriz U del estado de Bell coincide con el cálculo a mano.
 - [x] Los ejemplos de Python 01–07 y 09–12 se ejecutan con Qiskit 2.6.3 sin errores ni avisos de obsolescencia (el 08 requiere cuenta de IBM). Resultados: VQE = −1.857275 Ha (exacto), Shor factoriza 15 y 21, QAOA da 37 % de cortes óptimos (6 % al azar), mitigación lectura + ZNE lleva ⟨Z₀Z₁⟩ de 0.82 a 0.99.
 - [x] Los fragmentos de Python de lecciones y ejercicios se ejecutan sin fallos (salvo los que necesitan cuenta en la nube o GPU).
 - [x] Revisión visual en Chromium (escritorio 1440 px, móvil 390 px, tema claro y oscuro) sin errores de consola.
-- [x] Los 99 paneles de ayuda (8 laboratorios, 16 retos, 67 ejercicios y 8 páginas) tienen objetivo, pasos y criterio de éxito; los botones abren el panel y se cierra con Esc.
+- [x] Los 118 paneles de ayuda (8 laboratorios, 33 retos, 67 ejercicios y 10 páginas) tienen objetivo, pasos y criterio de éxito; los botones abren el panel y se cierra con Esc.
 - [x] Las 67 lecciones muestran su resumen "En 30 segundos".
-- [x] Las 16 pruebas de contenido pasan: 25 matrices del manual iguales a las calculadas, 24 inversas, 17 identidades, 7 macros, 133 respuestas de test y ~300 enlaces internos válidos.
-- [x] Recorrido automático de los 236 enlaces internos que aparecen en las páginas renderizadas sin ninguna página rota.
+- [x] Las 22 pruebas de contenido pasan: 25 matrices del manual iguales a las calculadas, 24 inversas, 17 identidades, 7 macros, 133 respuestas de test, autocorrección de los 67 ejercicios, reglas de los 33 retos, repaso espaciado, prueba de nivel y ~385 enlaces internos válidos.
+- [x] Recorrido automático de los 272 enlaces internos que aparecen en las páginas renderizadas sin ninguna página rota.
 - [x] Los ejemplos del estado de Bell en Qiskit, Cirq y PennyLane de la página de recursos se ejecutan sin errores ni avisos de obsolescencia.

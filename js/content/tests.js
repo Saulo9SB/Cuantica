@@ -171,4 +171,17 @@
     q('¿Qué hace optimization_level=3 en el transpilador de Qiskit?', ['Nada', 'Aplica la optimización más agresiva para reducir compuertas', 'Añade ruido', 'Ejecuta 3 veces'], 1, 'Más tiempo de compilación, circuitos más cortos.'),
     q('¿Qué evento anual de Xanadu es un hackathon de computación cuántica?', ['QHack', 'WWDC', 'CES', 'E3'], 0, 'QHack, centrado en PennyLane y QML.'),
   ];
+
+  Z[13] = [
+    q('¿Qué frente de la ciberseguridad cuántica concentra más puestos de trabajo hoy?', ['Fabricar qubits', 'Migrar a la criptografía post-cuántica', 'Romper RSA', 'Teletransportar datos'], 1, 'Todas las organizaciones deben cambiar su criptografía antes de 2030–2035.'),
+    q('¿Qué es un CBOM?', ['Un tipo de qubit', 'Un inventario de toda la criptografía de un sistema', 'Un ataque cuántico', 'Una norma de contraseñas'], 1, 'Cryptographic Bill of Materials: CycloneDX 1.6 lo estandariza.'),
+    q('Teorema de Mosca: X = 10 años de secreto, Y = 4 de migración, Z = 12 hasta el ordenador cuántico. ¿Hay problema?', ['No, porque 10 < 12', 'Sí, porque X + Y = 14 > 12', 'Solo si Y > Z', 'No se puede saber'], 1, 'Se compara X + Y con Z: 14 > 12, así que los datos de hoy quedarían expuestos.'),
+    q('¿Qué conviene migrar primero?', ['Las contraseñas guardadas con Argon2', 'El intercambio de claves, porque el tráfico se puede grabar hoy', 'Las copias con AES-256', 'Nada hasta 2035'], 1, '"Cosechar ahora, descifrar después" afecta al intercambio de claves; las firmas solo hay que romperlas en el momento.'),
+    q('¿Qué es la agilidad criptográfica?', ['Cifrar más rápido', 'Poder cambiar de algoritmo sin rehacer el sistema', 'Usar solo AES', 'Una certificación'], 1, 'Algoritmos configurables y no escritos a fuego en el código.'),
+    q('¿Qué demostró KyberSlash (2024)?', ['Que ML-KEM está roto', 'Que el tiempo de cálculo de algunas implementaciones filtraba la clave', 'Que la QKD es imposible', 'Que RSA es seguro'], 1, 'Un fallo de implementación (canal lateral de tiempo), no del algoritmo.'),
+    q('¿Cómo se "hackearon" sistemas QKD comerciales en 2010?', ['Rompiendo BB84 matemáticamente', 'Cegando sus detectores con un láser', 'Con un ordenador cuántico', 'Adivinando la clave'], 1, 'La teoría es segura, pero los aparatos reales tienen imperfecciones.'),
+    q('Una web negocia X25519MLKEM768 y su certificado es ECDSA. Está…', ['Totalmente migrada', 'Migrada a medias: el intercambio de claves sí, las firmas aún no', 'Sin cifrar', 'Rota hoy'], 1, 'Es lo que pasaba en diciembre de 2026 con Google y Cloudflare.'),
+    q('¿Qué comando lista los intercambios de claves que admite tu cliente SSH?', ['ssh -Q kex', 'ssh --list', 'openssl ssh', 'ping -kex'], 0, 'En OpenSSH 10 aparece mlkem768x25519-sha256 (y es el predeterminado).'),
+    q('¿Qué pesa más para conseguir el primer empleo en este campo?', ['Un curso de un fin de semana con título de "experto cuántico"', 'Proyectos públicos y saber explicar sin exagerar', 'Memorizar FIPS 203', 'Tener un doctorado en física, siempre'], 1, 'Aún no hay una certificación PQC de referencia: el portafolio demuestra lo que sabes hacer.'),
+  ];
 })();

@@ -12,9 +12,22 @@
     catch { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; }
   })();
   const KEY = 'qlab-progress-v1';
-  const P = Object.assign({ lessons: {}, checks: {}, quizzes: {}, labs: {}, retos: {}, ex: {} }, safeParse(store.getItem(KEY)));
+  // srs: tarjetas de repaso espaciado · srsLog: repasos por día (racha) · placement: resultado de la prueba de nivel
+  const P = Object.assign({ lessons: {}, checks: {}, quizzes: {}, labs: {}, retos: {}, ex: {}, srs: {}, srsLog: {}, placement: null }, safeParse(store.getItem(KEY)));
   function safeParse(s) { try { return JSON.parse(s) || {}; } catch { return {}; } }
   function save() { store.setItem(KEY, JSON.stringify(P)); renderLevel(); }
+
+  // ---------------- Repaso espaciado ----------------
+  // Claves: q:<test>:<índice> (pregunta de test) · c:<lección> (pregunta rápida) · g:<término> (glosario)
+  const SRS = () => QC.learn.srs;
+  function srsAdd(key) { SRS().add(P.srs, key); save(); }
+  function srsGrade(key, ok) {
+    SRS().grade(P.srs, key, ok);
+    const d = SRS().dayKey();
+    P.srsLog[d] = (P.srsLog[d] || 0) + 1;
+    save();
+  }
+  const srsDue = () => SRS().due(P.srs);
 
   const allLessons = () => QC.modules.flatMap((m) => m.lessons.map((l, i) => ({ ...l, m, idx: i })));
   const XP = { lesson: 10, check: 5, quizMax: 50, lab: 15, reto: 20, ex: 5 };
@@ -50,6 +63,9 @@
     $('#levelBar').style.width = `${lv}%`;
     $('#levelText').textContent = `Nivel ${lv}`;
     $('#levelChip').title = `${rank(lv)} · ${xpNow()} / ${xpMax()} XP`;
+    // contador de tarjetas pendientes en el menú
+    const b = $('#srsCount');
+    if (b && QC.learn) { const n = srsDue().length; b.textContent = n; b.hidden = !n; b.title = `${n} tarjeta${n === 1 ? '' : 's'} para repasar hoy`; }
   }
 
   // ---------------- Navegación ----------------
@@ -77,7 +93,7 @@
       if (a === 'm' && b) return pageModule(el, +b);
       if (a === 'labs') return pageLabs(el);
       if (a === 'lab' && b) return pageLab(el, b, params);
-      if (a === 'retos') return pageRetos(el);
+      if (a === 'retos') return pageRetos(el, params);
       if (a === 'tests') return pageTests(el);
       if (a === 'test' && b) return pageQuiz(el, b);
       if (a === 'chuleta') return QC.pages.chuleta(el, params);
@@ -108,6 +124,7 @@
           <a class="btn" href="#/lab/compositor">⚛ Abrir el compositor</a>
         </div>
       </section>
+      ${learnCTAs(done)}
 
       <div class="grid g4" style="margin-top:20px">
         <div class="card stat"><b class="grad-text">${lv}</b><span>Nivel · ${rank(lv)}</span></div>
@@ -121,7 +138,7 @@
         ${[
           ['📖', 'Lee', 'Cada lección explica una idea con analogías, matemáticas mínimas y código.'],
           ['🧪', 'Experimenta', 'Abre los circuitos de cada lección en el compositor y cámbialos.'],
-          ['✅', 'Comprueba', 'Responde la pregunta rápida y haz el test de cada módulo.'],
+          ['✅', 'Comprueba', 'Pregunta rápida, ejercicios que se corrigen solos y test de cada módulo. Lo que falles vuelve en el repaso.'],
           ['🏆', 'Supera retos', 'Construye circuitos que produzcan un estado objetivo y sube de nivel.'],
         ].map(([i, t, d]) => `<div class="card"><div style="font-size:1.8rem">${i}</div><h3 style="margin:6px 0">${t}</h3><p class="muted small">${d}</p></div>`).join('')}
       </div>
@@ -136,12 +153,23 @@
       Dedica 30–45 minutos diarios. Primero lee la lección, después reproduce el circuito en el compositor <i>sin mirar</i>, y por último explícalo en voz alta como si se lo enseñaras a otra persona (técnica Feynman).</div>`;
   }
 
+  /** Avisos de inicio: repaso pendiente y prueba de nivel */
+  function learnCTAs(done) {
+    const out = [], due = QC.learn ? srsDue().length : 0;
+    if (due) out.push(`<a class="card cta-card" href="#/repaso"><span class="cta-ico">🔁</span><span><b>Tienes ${due} tarjeta${due === 1 ? '' : 's'} para repasar hoy</b><br><span class="small muted">Unos ${Math.max(1, Math.round(due / 2))} min. Repasar justo antes de olvidar es lo que fija la memoria.</span></span><span class="spacer"></span><span class="btn btn-sm btn-primary">Repasar</span></a>`);
+    const pl = P.placement, pm = pl && QC.modules.find((m) => m.id === pl.start);
+    if (!pl && done < 3) out.push(`<a class="card cta-card" href="#/nivel"><span class="cta-ico">🧭</span><span><b>¿Ya sabes algo de cuántica?</b><br><span class="small muted">Haz la prueba de nivel (${(QC.placement || []).length} preguntas, unos 4 min) y te diremos por qué módulo empezar.</span></span><span class="spacer"></span><span class="btn btn-sm">Hacer la prueba</span></a>`);
+    else if (pm && !pm.lessons.every((l) => P.lessons[l.id])) out.push(`<div class="card cta-card"><span class="cta-ico">🧭</span><span><b>Tu prueba de nivel recomienda: módulo ${pm.id}, ${esc(pm.title)}</b><br><span class="small muted">Acertaste ${pl.score} de ${pl.total}.</span></span><span class="spacer"></span><a class="btn btn-sm" href="#/nivel">Repetir prueba</a><a class="btn btn-sm btn-primary" href="#/m/${pm.id}">Ir al módulo</a></div>`);
+    return out.length ? `<div class="cta-list">${out.join('')}</div>` : '';
+  }
+
   function moduleCard(m) {
     const done = m.lessons.filter((l) => P.lessons[l.id]).length;
     const pct = Math.round((done / m.lessons.length) * 100);
     const lvl = ['', 'Básico', 'Intermedio', 'Avanzado'][m.level];
-    return `<a class="card module-card" href="#/m/${m.id}">
-      <div class="row"><div class="module-num">${m.icon || m.id}</div><div class="spacer"></div><span class="tag lv${m.level}">${lvl}</span></div>
+    const rec = P.placement && P.placement.start === m.id;
+    return `<a class="card module-card${rec ? ' recommended' : ''}" href="#/m/${m.id}">
+      <div class="row"><div class="module-num">${m.icon || m.id}</div><div class="spacer"></div>${rec ? '<span class="tag rec-tag">🧭 Empieza aquí</span>' : ''}<span class="tag lv${m.level}">${lvl}</span></div>
       <h3 style="margin:6px 0 0">${m.id}. ${esc(m.title)}</h3>
       <div class="en">${esc(m.en)}</div>
       <p class="muted small" style="flex:1">${esc(m.desc)}</p>
@@ -156,7 +184,10 @@
 
   function pageModules(el) {
     el.innerHTML = `<h1>Ruta de aprendizaje</h1>
-      <p class="muted">12 módulos que van de lo más básico a lo más avanzado. Puedes seguirlos en orden (recomendado) o saltar al tema que te interese.</p>
+      <p class="muted">${QC.modules.length} módulos que van de lo más básico a lo más avanzado. Puedes seguirlos en orden (recomendado) o saltar al tema que te interese.</p>
+      <div class="card cta-card" style="margin-bottom:16px"><span class="cta-ico">🧭</span><span>${P.placement
+        ? `<b>Tu prueba de nivel recomienda empezar por el módulo ${P.placement.start}.</b><br><span class="small muted">Acertaste ${P.placement.score} de ${P.placement.total}. El módulo recomendado está marcado abajo.</span>`
+        : '<b>¿No sabes por dónde empezar?</b><br><span class="small muted">La prueba de nivel (unos 4 min) mira qué sabes ya y te recomienda un módulo.</span>'}</span><span class="spacer"></span><a class="btn btn-sm" href="#/nivel">${P.placement ? 'Repetir la prueba' : 'Hacer la prueba de nivel'}</a></div>
       <div class="grid g3">${QC.modules.map(moduleCard).join('')}</div>`;
   }
 
@@ -221,6 +252,7 @@
       if (!ok) b.classList.add('wrong');
       $('#quickExp', el).innerHTML = `<div class="explain">${ok ? '✅ <b>¡Correcto!</b> ' : '❌ <b>No exactamente.</b> '}${l.check.e || ''}</div>`;
       if (ok) award('checks', l.id, 'Pregunta rápida acertada');
+      else { srsAdd('c:' + l.id); $('#quickExp', el).insertAdjacentHTML('beforeend', '<p class="small muted" style="margin:6px 0 0">🔁 La añadimos a tu <a href="#/repaso">repaso</a>: te la volveremos a preguntar.</p>'); }
     }));
   }
 
@@ -239,16 +271,34 @@
     setTimeout(() => award('labs', id, `Laboratorio "${lab.title}" explorado`), 4000);
   }
 
-  function pageRetos(el) {
-    const R = QC.retos || [];
+  function pageRetos(el, params) {
+    const R = QC.retos || [], TIPOS = QC.retoTipos || { estado: ['🎯', 'Retos', ''] };
+    const sel = params && params.get('tipo');
     const done = R.filter((r) => P.retos[r.id]).length;
-    el.innerHTML = `<div class="page-head"><h1>🏆 Retos de circuitos</h1>${UI.helpBtn('retos', '¿Cómo funcionan los retos?')}</div>
-      <p class="muted">Construye en el compositor un circuito que produzca el estado objetivo. El sistema lo verifica automáticamente comparando vectores de estado (la fase global no importa). Completados: <b>${done}/${R.length}</b></p>
-      <div class="grid g3">${R.map((r, i) => `<div class="card reto-card">
-        <div class="row"><span class="tag lv${r.level}">${['', 'Fácil', 'Medio', 'Difícil'][r.level]}</span><span class="tag">${r.n} qubit${r.n > 1 ? 's' : ''}</span><div class="spacer"></div>${P.retos[r.id] ? '<span class="tag lv1">✓ Superado</span>' : ''}</div>
+    const L = QC.learn;
+    const rules = (r) => [
+      r.maxPuertas != null ? `✂️ máx. ${r.maxPuertas}` : '',
+      r.permitidas ? `🔧 ${r.permitidas.map(L.gateLabel).join(' ')}` : '',
+      r.conectividad === 'lineal' ? '🔗 lineal' : '',
+    ].filter(Boolean).map((t) => `<span class="tag rule-tag">${esc(t)}</span>`).join('');
+    const card = (r, i) => `<div class="card reto-card" data-tipo="${r.tipo}">
+        <div class="row"><span class="tag lv${r.level}">${['', 'Fácil', 'Medio', 'Difícil'][r.level]}</span><span class="tag">${r.n} qubit${r.n > 1 ? 's' : ''}</span>${rules(r)}<div class="spacer"></div>${P.retos[r.id] ? '<span class="tag lv1">✓ Superado</span>' : ''}</div>
         <h3 style="margin:8px 0 4px">${i + 1}. ${esc(r.title)}</h3><p class="muted small">${r.desc}</p>
-        <div class="ket-out small">${r.targetText}</div>
-        <div class="card-actions"><a class="btn btn-sm ${P.retos[r.id] ? '' : 'btn-primary'}" href="#/lab/compositor?reto=${r.id}">${P.retos[r.id] ? '↻ Repetir' : '▶ Resolver'}</a>${UI.helpBtn('reto:' + r.id, 'Instrucciones')}</div></div>`).join('')}</div>`;
+        <div class="ket-out small">${esc(r.targetText)}</div>
+        <div class="card-actions"><a class="btn btn-sm ${P.retos[r.id] ? '' : 'btn-primary'}" href="#/lab/compositor?reto=${r.id}">${P.retos[r.id] ? '↻ Repetir' : '▶ Resolver'}</a>${UI.helpBtn('reto:' + r.id, 'Instrucciones')}</div></div>`;
+    const tipos = Object.keys(TIPOS).filter((t) => R.some((r) => r.tipo === t));
+    el.innerHTML = `<div class="page-head"><h1>🏆 Retos de circuitos</h1>${UI.helpBtn('retos', '¿Cómo funcionan los retos?')}</div>
+      <p class="muted">Resuelve cada reto en el compositor: el sistema lo verifica solo comparando vectores de estado (la fase global no importa) y comprobando las reglas del reto. Completados: <b>${done}/${R.length}</b></p>
+      <div class="row reto-tabs"><a class="btn btn-sm ${!sel ? 'btn-primary' : ''}" href="#/retos">Todos <span class="muted">${R.length}</span></a>${tipos.map((t) => {
+        const n = R.filter((r) => r.tipo === t), d = n.filter((r) => P.retos[r.id]).length;
+        return `<a class="btn btn-sm ${sel === t ? 'btn-primary' : ''}" href="#/retos?tipo=${t}">${TIPOS[t][0]} ${esc(TIPOS[t][1])} <span class="muted">${d}/${n.length}</span></a>`;
+      }).join('')}</div>
+      ${tipos.filter((t) => !sel || sel === t).map((t) => {
+        const list = R.filter((r) => r.tipo === t);
+        return `<section class="reto-sec" id="retos-${t}"><h2>${TIPOS[t][0]} ${esc(TIPOS[t][1])} <span class="muted small">${list.filter((r) => P.retos[r.id]).length}/${list.length}</span></h2>
+          <p class="muted small" style="margin-top:-6px">${TIPOS[t][2] || ''}</p>
+          <div class="grid g3">${list.map(card).join('')}</div></section>`;
+      }).join('')}`;
   }
 
   // ---------------- Tests ----------------
@@ -265,11 +315,13 @@
 
   function pageQuiz(el, id) {
     let qs, title;
+    // cada pregunta lleva su clave de repaso (q:<test>:<índice>) antes de barajar
+    const withKeys = (mid) => QC.quizzes[mid].map((q, i) => ({ ...q, key: `q:${mid}:${i}` }));
     if (id === 'final') {
-      qs = shuffle(Object.values(QC.quizzes).flat()).slice(0, 30);
+      qs = shuffle(Object.keys(QC.quizzes).flatMap(withKeys)).slice(0, 30);
       title = 'Examen final';
     } else {
-      qs = QC.quizzes[id]; title = `Test · Módulo ${id}: ${QC.modules.find((m) => m.id === +id)?.title || ''}`;
+      qs = QC.quizzes[id] ? withKeys(id) : null; title = `Test · Módulo ${id}: ${QC.modules.find((m) => m.id === +id)?.title || ''}`;
     }
     if (!qs) { el.innerHTML = '<h1>Test no encontrado</h1>'; return; }
     // barajar opciones manteniendo la respuesta correcta
@@ -289,6 +341,7 @@
       $$('.opt', el).forEach((b) => (b.onclick = () => {
         const i = +b.dataset.i, ok = i === q.a;
         if (ok) score++;
+        else srsAdd(q.key);
         answers.push({ q, chosen: i, ok });
         $$('.opt', el).forEach((x, k) => { x.disabled = true; if (k === q.a) x.classList.add('correct'); });
         if (!ok) b.classList.add('wrong');
@@ -312,6 +365,7 @@
           <h2 style="margin:10px 0 4px">${score} de ${qs.length} correctas</h2><p class="muted">${msg}</p>
           <div class="row" style="justify-content:center"><a class="btn" href="#/test/${id}" onclick="setTimeout(()=>dispatchEvent(new HashChangeEvent('hashchange')),0)">↻ Repetir</a>
           ${id !== 'final' ? `<a class="btn" href="#/m/${id}">Repasar módulo</a>` : ''}<a class="btn btn-primary" href="#/tests">Más tests</a></div>
+          ${score < qs.length ? `<p class="small" style="margin-top:14px">🔁 Las <b>${qs.length - score}</b> preguntas falladas se han añadido a tu <a href="#/repaso">repaso espaciado</a>: volverán hoy y, cuando las aciertes, cada vez más espaciadas.</p>` : ''}
         </div>
         <h2>Revisión</h2>${answers.map((a, i) => `<div class="card" style="margin-bottom:10px;border-left:4px solid ${a.ok ? 'var(--green)' : 'var(--red)'}">
           <b>${i + 1}. ${a.q.q}</b><p class="small" style="margin:6px 0">${a.ok ? '✅' : `❌ Elegiste: <i>${a.q.o[a.chosen]}</i><br>✔`} Correcta: <b>${a.q.o[a.q.a]}</b></p><p class="small muted" style="margin:0">${a.q.e || ''}</p></div>`).join('')}`;
@@ -330,6 +384,8 @@
     Object.entries(QC.labs).forEach(([id, l]) => idx.push({ t: `${l.icon} ${l.title}`, h: `#/lab/${id}`, k: norm(l.title + ' ' + l.desc) }));
     allExercises().forEach((e) => idx.push({ t: `✏️ Ejercicio: ${e.t}`, h: `#/ejercicios?m=${e.m}&e=${e.id}`, k: norm(e.t + ' ' + e.q.replace(/<[^>]+>/g, '')) }));
     (QC.glossary || []).forEach((g) => idx.push({ t: `📚 ${g.es} (${g.en})`, h: `#/glosario?q=${encodeURIComponent(g.es)}`, k: norm(g.es + ' ' + g.en) }));
+    if (QC.pqc) idx.push({ t: '🛡️ Criptografía post-cuántica, explicada (noticia de diciembre de 2026)', h: '#/postcuantica',
+      k: norm('criptografia post-cuantica pqc noticia anthropic nsa contraseñas descifrar ml-kem ml-dsa x25519mlkem768 tls https signal imessage ssh lwe reticulos retículos hibrido seguridad cifrado encriptacion') });
     return idx;
   }
   function setupSearch() {
@@ -360,6 +416,7 @@
   QC.atomArt = atomArt;
 
   // ---------------- Arranque ----------------
+  QC.srsAdd = srsAdd; QC.srsGrade = srsGrade; QC.srsDue = srsDue; QC.shuffle = shuffle;
   QC.XP = XP; QC.allExercises = allExercises; QC.level = level; QC.xpNow = xpNow; QC.xpMax = xpMax; QC.rank = rank; QC.save = save; QC.allLessons = allLessons;
   QC.resetProgress = () => { store.removeItem(KEY); location.hash = '#/'; location.reload(); };
 
@@ -375,6 +432,8 @@
     $('#modCount').textContent = QC.modules.length;
     $('#labCount').textContent = Object.keys(QC.labs).length;
     $('#exCount').textContent = allExercises().length;
+    // pulsar en el menú la página en la que ya estás la vuelve a cargar (p. ej. salir de una sesión de repaso)
+    $$('.nav a').forEach((a) => a.addEventListener('click', () => { if (a.getAttribute('href') === location.hash) setTimeout(route, 0); }));
     setupSearch();
     renderLevel();
     window.addEventListener('hashchange', route);

@@ -117,8 +117,25 @@
       if (measured.size < goal.medirTodos) issues.push(`Hay que medir los ${goal.medirTodos} qubits (mides ${measured.size}).`);
     }
     const sv = Q.statevector({ n, ops });
-    const f = goal.target && goal.target.length === sv.dim ? Q.fidelity(sv.amplitudes(), goal.target) : 0;
-    return { ok: f > 0.999 && !issues.length, f, issues: [...new Set(issues)], count: gates.length, sv };
+    const same = goal.target && goal.target.length === sv.dim;
+    const f = same ? Q.fidelity(sv.amplitudes(), goal.target) : 0;
+    // ¿las probabilidades ya coinciden? entonces solo falta un signo o una fase relativa
+    const probs = sv.probabilities();
+    const probsOk = same && goal.target.every(([re, im], i) => Math.abs(re * re + im * im - probs[i]) < 1e-6);
+    return { ok: f > 0.999 && !issues.length, f, probsOk, issues: [...new Set(issues)], count: gates.length, sv };
+  }
+
+  /**
+   * Estado objetivo de una solución de referencia, sin fase global (la primera amplitud
+   * no nula se hace real y positiva) para que el texto sea legible: |+⟩ y no (0.5 − 0.5i)|0⟩ + …
+   */
+  function targetOf(n, sol) {
+    const amps = Q.statevector(Q.parseQASM(`qreg q[${n}]; ${sol}`)).amplitudes();
+    const a0 = amps.find(([re, im]) => re * re + im * im > 1e-9) || [1, 0];
+    const ph = Math.atan2(a0[1], a0[0]), c = Math.cos(ph), s = Math.sin(ph);
+    const clean = (x) => (Math.abs(x) < 1e-12 ? 0 : x);
+    const target = amps.map(([re, im]) => [clean(re * c + im * s), clean(im * c - re * s)]);
+    return { target, targetText: '|ψ⟩ = ' + Q.ketString(target, n, 3) };
   }
 
   // ------------------------------------------------------------------ Repaso espaciado (Leitner)
@@ -165,5 +182,5 @@
     dayKey(t = Date.now()) { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
   };
 
-  QC.learn = { parseNum, matchNum, normText, checkAnswer, opName, gateLabel, verifyGoal, srs };
+  QC.learn = { parseNum, matchNum, normText, checkAnswer, opName, gateLabel, verifyGoal, targetOf, srs };
 })();

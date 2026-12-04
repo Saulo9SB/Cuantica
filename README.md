@@ -26,8 +26,10 @@ python -m http.server 8000
 | 📡 Teleportación | Protocolo paso a paso con fidelidad |
 | 🔐 Criptografía | SHA-256 propio, efecto avalancha, fuerza bruta vs Grover, Shor de juguete y RSA |
 | 🎲 CHSH | Desigualdad de Bell: 75 % clásico vs 85 % cuántico |
-| ✏️ Ejercicios resueltos | 67 ejercicios por módulo (lápiz y papel, código, compositor y concepto) con pista, solución desplegable, circuito interactivo y filtros |
-| 🏆 Retos | 16 retos verificados automáticamente por vector de estado |
+| ✏️ Ejercicios resueltos | 67 ejercicios por módulo (lápiz y papel, código, compositor y concepto) con pista, solución desplegable, circuito interactivo y filtros. **Todos se corrigen solos**: casillas numéricas que aceptan `0,5`, `1/2`, `50 %`, `√2/2` o `pi/4`; bits; opción múltiple; circuitos (en OpenQASM dentro de la tarjeta o en el compositor, comparando el vector de estado y reglas como "al menos 2 CNOT"); y autoevaluación guiada en el proyecto final. Tras dos fallos ofrece la pista; al acertar abre la solución |
+| 🏆 Retos | 33 retos en 4 tipos, verificados automáticamente: **🎯 Construye el estado** (16), **✂️ Optimiza** (6: el circuito ya funciona, consíguelo con menos compuertas), **🐞 Encuentra el error** (6: arregla un circuito que falla) y **🔧 Hardware real** (5: solo compuertas nativas RZ/√X/X/CNOT o conectividad lineal). El compositor muestra las reglas, cuenta compuertas, limita la paleta y explica qué regla falla |
+| 🔁 Repaso de hoy | Repaso espaciado (cajas de Leitner: hoy, 1, 3, 7, 16 y 35 días). Las preguntas falladas de tests y lecciones, y los términos del glosario marcados como "No lo sabía", vuelven justo antes de olvidarse. Sesiones de 20 tarjetas, racha de días y contador en el menú |
+| 🧭 Prueba de nivel | 14 preguntas (una o dos por módulo, con "No lo sé") que recomiendan por qué módulo empezar; el módulo queda marcado en la ruta |
 | 📝 Tests | 133 preguntas con explicación + examen final aleatorio |
 | 📐 Manual de compuertas | De cero a profesional en 6 pestañas: qué es una compuerta, 15 fichas de 1 qubit y 10 de varios qubits (explicación simple, analogía, matriz, Bloch, tabla de verdad, probador interactivo, errores típicos, código en Qiskit/QASM/Cirq/PennyLane), medición y control, 17 identidades verificadas en vivo, Clifford + T, compuertas nativas y chuleta imprimible |
 | 📚 Glosario | 112 términos español/inglés, cada uno explicado **en simple** y **técnico**, 9 categorías, índice A–Z y tarjetas de repaso |
@@ -76,11 +78,15 @@ css/styles.css        Tema oscuro/claro, responsive
 js/quantum.js         Motor: simulador de vector de estado, parser OpenQASM, exportadores
 js/ui.js              Resaltado de código, matrices, histogramas, esfera de Bloch, circuitos SVG
 js/app.js             Enrutador, progreso/XP, tests, búsqueda
-js/pages.js           Ejercicios resueltos
+js/aprendizaje.js     Lógica pura de aprendizaje: respuestas numéricas, verificación de circuitos
+                      con reglas, repaso espaciado (Leitner) y objetivos sin fase global
+js/pages.js           Ejercicios resueltos y su autocorrección
 js/pages-manual.js    Manual de compuertas (fichas, probador, identidades)
 js/pages-explorar.js  Glosario, historia, aplicaciones, recursos y progreso
+js/pages-aprendizaje.js  Repaso de hoy (#/repaso) y prueba de nivel (#/nivel)
 js/content/           Módulos, preguntas, glosario, personas, retos, ejercicios, compuertas,
-                      ayudas (ayuda.js), resúmenes de lección (resumenes.js), Explorar (explorar.js)
+                      ayudas (ayuda.js), resúmenes de lección (resumenes.js), Explorar (explorar.js),
+                      autocorrección de ejercicios (ejercicios-check.js), prueba de nivel (nivel.js)
 js/labs/              Un archivo por laboratorio
 ejemplos/             Scripts Qiskit
 tests/                Pruebas del simulador, del contenido y de los ejemplos
@@ -100,7 +106,7 @@ node tests/simulador.test.js
 node tests/contenido.test.js
 ```
 
-16 pruebas sobre el contenido (sin dependencias): IDs únicos, respuestas de los tests dentro de rango, retos resolubles, glosario completo, **las 25 matrices escritas del manual comparadas con las calculadas por el simulador** (incluidas las paramétricas), inversas e identidades verdaderas, macros de 2 qubits frente a las matrices de Qiskit, ayudas completas para cada tarea y ~300 enlaces internos que apuntan a páginas existentes.
+22 pruebas sobre el contenido (sin dependencias): IDs únicos, respuestas de los tests dentro de rango, retos resolubles, glosario completo, **las 25 matrices escritas del manual comparadas con las calculadas por el simulador** (incluidas las paramétricas), inversas e identidades verdaderas, macros de 2 qubits frente a las matrices de Qiskit, ayudas completas para cada tarea y ~385 enlaces internos que apuntan a páginas existentes. También comprueba las mejoras de aprendizaje: que la respuesta correcta de **cada uno de los 67 ejercicios** pasa su autocorrección y una vacía no; que cada reto cumple sus reglas (en "Optimiza" el circuito inicial alcanza el objetivo pero se pasa del máximo; en "Encuentra el error" no lo alcanza); los formatos numéricos admitidos (y que no se evalúa código arbitrario); las cajas e intervalos del repaso espaciado y la racha; que todas las tarjetas de repaso se resuelven; y que la prueba de nivel cubre los módulos 1–10.
 
 ```bash
 python tests/ejemplos.py

@@ -43,6 +43,55 @@
     obj.cols.forEach((col, ci) => col.forEach(([q, g, p]) => { if (q < n) cols[ci][q] = p ? { g, p } : { g }; }));
     return { n, cols };
   }
+  /**
+   * Modo objetivo: un reto (?reto=id) o un ejercicio de circuito (?ex=id).
+   * Devuelve un objeto común con el estado objetivo y las restricciones.
+   */
+  function goalFrom(params) {
+    const rid = params.get('reto'), eid = params.get('ex');
+    if (rid) {
+      const r = (QC.retos || []).find((x) => x.id === rid);
+      if (!r) return null;
+      const T = (QC.retoTipos || {})[r.tipo] || ['🏆', 'Reto'];
+      return { kind: 'reto', id: r.id, param: 'reto=' + r.id, icon: T[0], label: 'Reto · ' + T[1], tipo: r.tipo, title: r.title, desc: r.desc,
+        n: r.n, target: r.target, targetText: r.targetText, hintHTML: esc(r.hint), sol: r.sol, inicio: r.inicio,
+        maxPuertas: r.maxPuertas, permitidas: r.permitidas, conectividad: r.conectividad,
+        help: 'reto:' + r.id, back: ['#/retos', 'Todos los retos'], done: () => QC.award('retos', r.id, `Reto "${r.title}" superado`) };
+    }
+    if (eid && QC.allExercises) {
+      const e = QC.allExercises().find((x) => x.id === eid);
+      const s = e && e.check && e.check.estado;
+      if (!s) return null;
+      return { kind: 'ex', id: e.id, param: 'ex=' + e.id, icon: '✏️', label: 'Ejercicio', tipo: 'ex', title: e.t, desc: e.q + (s.intro ? `<p class="small">${s.intro}</p>` : ''),
+        n: s.n, target: s.target, targetText: s.targetText, hintHTML: e.pista, sol: s.sol + (s.medirTodos ? ` creg c[${s.n}]; measure q -> c;` : ''), inicio: s.inicio || e.abrir,
+        maxPuertas: s.maxPuertas, permitidas: s.permitidas, requiere: s.requiere, medirTodos: s.medirTodos,
+        help: 'ex:' + e.id, back: [`#/ejercicios?m=${e.m}&e=${e.id}`, 'Volver al ejercicio'], done: () => QC.award('ex', e.id, `Ejercicio "${e.t}" resuelto`) };
+    }
+    return null;
+  }
+  /** Herramientas de la paleta que se pueden usar con una lista de compuertas permitidas */
+  function allowedTools(permitidas) {
+    if (!permitidas) return null;
+    const set = new Set(['measure', 'eraser']);
+    permitidas.forEach((nm) => {
+      if (nm === 'swap' || nm === 'cswap') { set.add('swap'); if (nm === 'cswap') set.add('ctrl'); return; }
+      const base = nm.replace(/^c+/, '');
+      set.add(base);
+      if (base !== nm) set.add('ctrl');
+    });
+    return set;
+  }
+  /** Chips con las reglas del objetivo */
+  function rulesHTML(goal) {
+    const L = QC.learn, chips = [];
+    if (goal.maxPuertas != null) chips.push(`✂️ Máximo ${goal.maxPuertas} compuerta${goal.maxPuertas === 1 ? '' : 's'}`);
+    if (goal.permitidas) chips.push(`🔧 Solo: ${goal.permitidas.map(L.gateLabel).join(', ')}`);
+    if (goal.conectividad === 'lineal') chips.push(`🔗 Solo vecinos: ${Array.from({ length: goal.n }, (_, q) => 'q' + q).join('–')}`);
+    if (goal.requiere) Object.entries(goal.requiere).forEach(([nm, k]) => chips.push(`➕ Al menos ${k} ${L.gateLabel(nm)}`));
+    if (goal.medirTodos) chips.push(`📏 Mide los ${goal.medirTodos} qubits`);
+    return chips.length ? `<div class="goal-rules">${chips.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</div>` : '';
+  }
+
   function toCompact(st) {
     let last = -1;
     st.cols.forEach((c, i) => { if (c.some(Boolean)) last = i; });
@@ -53,10 +102,17 @@
     title: 'Compositor de circuitos', icon: '⚛️',
     desc: 'Arrastra compuertas a los qubits y observa en tiempo real el vector de estado, las probabilidades, las fases y las esferas de Bloch. Exporta a Qiskit u OpenQASM.',
     render(root, params) {
-      const reto = params.get('reto') ? (QC.retos || []).find((r) => r.id === params.get('reto')) : null;
-      let st = { n: reto ? reto.n : 2, cols: emptyCols(reto ? reto.n : 2) };
+      const goal = goalFrom(params);
+      const allowed = goal ? allowedTools(goal.permitidas) : null;
+      const inicioSt = () => {
+        if (!goal || !goal.inicio) return { n: goal ? goal.n : 2, cols: emptyCols(goal ? goal.n : 2) };
+        const src = /^\s*qreg/.test(goal.inicio) ? goal.inicio : `qreg q[${goal.n}]; ${goal.inicio}`;
+        return fromCompact(UI.opsToComposer(goal.n, Q.parseQASM(src).ops));
+      };
+      let st = inicioSt();
       const c = params.get('c');
-      if (c && !reto) { const d = UI.decodeCircuit(c); if (d && d.cols) st = fromCompact(d); }
+      if (c) { const d = UI.decodeCircuit(c); if (d && d.cols && (!goal || d.n === goal.n)) st = fromCompact(d); }
+      let solShown = false; // si el circuito es la solución mostrada, no suma XP
       let tool = 'h';
       const undo = [];
       let blochs = [];
@@ -64,27 +120,36 @@
       let tab = 'estado';
 
       root.innerHTML = `
-        ${reto ? `<div class="card" id="retoBox" style="margin-bottom:16px;background:var(--grad-soft)">
-          <div class="row"><h3 style="margin:0">🏆 Reto: ${esc(reto.title)}</h3><div class="spacer"></div>${UI.helpBtn('reto:' + reto.id)}<a class="btn btn-sm" href="#/retos">Todos los retos</a></div>
-          <p style="margin:8px 0">${reto.desc}</p><div class="ket-out">Objetivo: ${esc(reto.targetText)}</div>
-          <div class="row" style="margin-top:10px"><button class="btn btn-sm" id="hintBtn">💡 Pista</button><button class="btn btn-sm" id="solBtn">👀 Ver solución</button><span id="retoStatus" class="small"></span></div>
+        ${goal ? `<div class="card goal-box" id="retoBox" data-kind="${goal.kind}" data-tipo="${goal.tipo}">
+          <div class="row"><span class="tag">${goal.icon} ${esc(goal.label)}</span><h3 style="margin:0">${esc(goal.title)}</h3><div class="spacer"></div>${UI.helpBtn(goal.help)}<a class="btn btn-sm" href="${goal.back[0]}">${esc(goal.back[1])}</a></div>
+          <div class="goal-desc">${goal.desc}</div>
+          <div class="ket-out">Objetivo: ${esc(goal.targetText)}</div>
+          ${rulesHTML(goal)}
+          ${goal.inicio ? `<p class="small muted" style="margin:6px 0 0">${goal.tipo === 'optimiza' ? '✂️ El circuito de abajo ya consigue el objetivo, pero con demasiadas compuertas. Quita o cambia compuertas hasta cumplir el máximo.' : goal.tipo === 'depura' ? '🐞 El circuito de abajo tiene un fallo. Míralo en la pestaña «Paso a paso» para ver en qué columna se tuerce.' : '📂 Se ha cargado un circuito de partida: modifícalo.'}</p>` : ''}
+          <div class="row" style="margin-top:10px"><button class="btn btn-sm" id="hintBtn">💡 Pista</button><button class="btn btn-sm" id="solBtn">👀 Ver solución</button>${goal.inicio ? '<button class="btn btn-sm" id="resetBtn">↺ Circuito inicial</button>' : ''}<span id="gateCount" class="small muted"></span></div>
+          <div id="retoStatus" class="small goal-status"></div>
           <div id="hintTxt" class="small muted" style="margin-top:8px"></div></div>` : ''}
         <div class="lab-layout">
           <div>
             <div class="card" style="padding:14px 16px">
               <div class="row" style="margin-bottom:10px">
                 <span class="small muted">Qubits:</span>
-                <button class="btn btn-sm" id="qMinus" ${reto ? 'disabled' : ''}>−</button><b id="qNum">${st.n}</b><button class="btn btn-sm" id="qPlus" ${reto ? 'disabled' : ''}>+</button>
+                <button class="btn btn-sm" id="qMinus" ${goal ? 'disabled' : ''}>−</button><b id="qNum">${st.n}</b><button class="btn btn-sm" id="qPlus" ${goal ? 'disabled' : ''}>+</button>
                 <span class="spacer"></span>
-                <select id="exSel" ${reto ? 'disabled' : ''}><option value="">📂 Ejemplos…</option>${Object.keys(EXAMPLES).map((k) => `<option>${esc(k)}</option>`).join('')}</select>
+                <select id="exSel" ${goal ? 'disabled' : ''}><option value="">📂 Ejemplos…</option>${Object.keys(EXAMPLES).map((k) => `<option>${esc(k)}</option>`).join('')}</select>
                 <button class="btn btn-sm" id="undoBtn" title="Ctrl+Z">↶ Deshacer</button>
                 <button class="btn btn-sm" id="clearBtn">🗑 Limpiar</button>
                 <button class="btn btn-sm" id="shareBtn">🔗 Compartir</button>
               </div>
-              <div class="palette" id="palette">${PALETTE.map(([name, gs]) => `<div class="palette-group"><span class="small muted">${name}</span><div class="palette">${gs.map((g) => {
-                const m = meta(g);
-                return `<div class="gate ${m.cat}" draggable="true" data-tool="${g}" title="${esc(m.name)}: ${esc(m.desc)}">${g === 'ctrl' || g === 'swap' ? (g === 'swap' ? '✕' : '') : esc(m.label)}</div>`;
-              }).join('')}</div></div>`).join('')}</div>
+              <div class="palette" id="palette">${PALETTE.map(([name, all]) => {
+                const gs = allowed ? all.filter((g) => allowed.has(g)) : all;
+                if (!gs.length) return '';
+                return `<div class="palette-group"><span class="small muted">${name}</span><div class="palette">${gs.map((g) => {
+                  const m = meta(g);
+                  return `<div class="gate ${m.cat}" draggable="true" data-tool="${g}" title="${esc(m.name)}: ${esc(m.desc)}">${g === 'ctrl' || g === 'swap' ? (g === 'swap' ? '✕' : '') : esc(m.label)}</div>`;
+                }).join('')}</div></div>`;
+              }).join('')}</div>
+              ${allowed ? `<p class="small muted" style="margin:6px 0 0">🔒 Paleta limitada a las compuertas permitidas en este ${goal.kind === 'reto' ? 'reto' : 'ejercicio'}.</p>` : ''}
               <div id="gateInfo" class="small" style="margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--panel-2)"></div>
             </div>
             <div class="card" style="margin-top:14px;padding:12px 16px">
@@ -133,6 +198,7 @@
         try { return Q.evalExpr(v); } catch (e) { UI.toast('❌ ' + e.message); return null; }
       }
       function place(ci, q, g, p) {
+        if (allowed && !allowed.has(g)) { UI.toast('🔒 Esa compuerta no está permitida aquí'); return; }
         if (g === 'eraser') { if (st.cols[ci][q]) { push(); st.cols[ci][q] = null; } render(); return; }
         const np = Q.GATES[g] ? Q.GATES[g].np : 0;
         let params = p;
@@ -168,7 +234,7 @@
 
       $('#qMinus').onclick = () => setN(st.n - 1);
       $('#qPlus').onclick = () => setN(st.n + 1);
-      $('#clearBtn').onclick = () => { push(); st.cols = emptyCols(st.n); $('#shotsOut').innerHTML = ''; render(); };
+      $('#clearBtn').onclick = () => { push(); st.cols = emptyCols(st.n); solShown = false; $('#shotsOut').innerHTML = ''; render(); };
       $('#undoBtn').onclick = doUndo;
       function doUndo() { if (!undo.length) return; st = JSON.parse(undo.pop()); blochs = []; render(); }
       $('#exSel').onchange = (e) => { if (e.target.value) { loadQASM(EXAMPLES[e.target.value]); e.target.value = ''; } };
@@ -184,9 +250,14 @@
       };
       document.addEventListener('keydown', keyH);
       $$('[data-tab]', root).forEach((b) => (b.onclick = () => { tab = b.dataset.tab; renderTab(); }));
-      if (reto) {
-        $('#hintBtn').onclick = () => ($('#hintTxt').innerHTML = '💡 ' + esc(reto.hint));
-        $('#solBtn').onclick = () => { $('#hintTxt').innerHTML = `Solución: <code>${esc(reto.sol)}</code> (cargada en el circuito)`; loadQASM(`qreg q[${reto.n}]; ${reto.sol}`); };
+      if (goal) {
+        $('#hintBtn').onclick = () => ($('#hintTxt').innerHTML = '💡 ' + goal.hintHTML);
+        $('#solBtn').onclick = () => {
+          solShown = true;
+          $('#hintTxt').innerHTML = `Solución: <code>${esc(goal.sol)}</code> (cargada en el circuito). <b>Para ganar los XP</b>, pulsa «Limpiar»${goal.inicio ? ' o «Circuito inicial»' : ''} y constrúyelo tú.`;
+          loadQASM(`qreg q[${goal.n}]; ${goal.sol}`);
+        };
+        if (goal.inicio) $('#resetBtn').onclick = () => { push(); st = inicioSt(); solShown = false; blochs = []; $('#hintTxt').innerHTML = ''; render(); };
       }
 
       // ---------- Dibujo del circuito ----------
@@ -385,13 +456,30 @@
         const probs = sv.probabilities();
         UI.bars($('#probs'), [...probs].map((p, i) => ({ label: (st.n <= 3 ? '|' : '') + Q.bits(i, st.n) + (st.n <= 3 ? '⟩' : ''), value: p })), { max: 1 });
         renderTab();
-        UI.setHashQuiet('#/lab/compositor?' + (reto ? 'reto=' + reto.id : 'c=' + UI.encodeCircuit(toCompact(st))));
-        if (reto) {
-          const f = Q.fidelity(sv.amplitudes(), reto.target);
-          const ok = f > 0.999;
-          $('#retoStatus').innerHTML = ok ? '<span class="success" style="padding:4px 10px">✅ ¡Reto superado!</span>' : `<span class="muted">Similitud con el objetivo (fidelidad): <b>${(f * 100).toFixed(1)}%</b></span>`;
-          if (ok) QC.award('retos', reto.id, `Reto "${reto.title}" superado`);
+        UI.setHashQuiet('#/lab/compositor?' + (goal ? goal.param + '&' : '') + 'c=' + UI.encodeCircuit(toCompact(st)));
+        if (goal) renderGoal();
+      }
+
+      // ---------- Comprobación del objetivo (retos y ejercicios) ----------
+      function renderGoal() {
+        const v = QC.learn.verifyGoal(goal, lastOps, st.n);
+        const okWord = goal.kind === 'reto' ? '¡Reto superado!' : '¡Ejercicio resuelto!';
+        $('#gateCount').innerHTML = `Compuertas: <b>${v.count}</b>${goal.maxPuertas != null ? ` / máx. ${goal.maxPuertas}` : ''}`;
+        let html;
+        if (v.ok) {
+          html = solShown
+            ? '<span class="success" style="padding:4px 10px">✅ Correcto (es la solución mostrada: no suma XP)</span>'
+            : `<span class="success" style="padding:4px 10px">✅ ${okWord}</span>`;
+          if (!solShown) goal.done();
+        } else {
+          const stateOk = v.f > 0.999;
+          html = stateOk
+            ? '<span class="warn-txt">🎯 El estado es correcto, pero falta cumplir las reglas:</span>'
+            : `<span class="muted">Similitud con el objetivo (fidelidad): <b>${(v.f * 100).toFixed(1)}%</b>${v.f > 0.2 && !v.probsOk ? ' · vas por buen camino' : ''}</span>`
+              + (v.probsOk && v.count ? '<br><span class="warn-txt">🎯 Las probabilidades ya coinciden: solo falta corregir un signo o una fase (prueba Z, S o S† en el lugar adecuado).</span>' : '');
+          if (v.issues.length && (v.count || stateOk)) html += `<ul class="goal-issues">${v.issues.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
         }
+        $('#retoStatus').innerHTML = html;
       }
 
       $('#shotsBtn').onclick = () => {
@@ -415,7 +503,7 @@
 
       const themeH = () => { if (!document.body.contains(root)) return removeEventListener('themechange', themeH); blochs.forEach((b) => b.draw()); };
       addEventListener('themechange', themeH);
-      setTool('h');
+      setTool(allowed && !allowed.has('h') ? null : 'h'); // si H no está permitida, no se preselecciona
       tab = 'estado';
       render();
     },

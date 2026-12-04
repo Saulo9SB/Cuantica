@@ -69,9 +69,7 @@
   ];
   R.forEach((r) => {
     r.tipo = r.tipo || 'estado';
-    const sv = Q.statevector(Q.parseQASM(`qreg q[${r.n}]; ${r.sol}`));
-    r.target = sv.amplitudes();
-    r.targetText = '|ψ⟩ = ' + sv.ket(3);
+    Object.assign(r, QC.learn.targetOf(r.n, r.sol)); // target + targetText (sin fase global)
   });
   QC.retos = R;
   QC.retoTipos = {

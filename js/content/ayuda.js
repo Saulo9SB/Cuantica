@@ -194,15 +194,16 @@
   };
   H.retos = {
     t: 'Retos de circuitos',
-    intro: 'Cada reto te da un estado cuántico objetivo. Tu misión: construir en el compositor un circuito que lo produzca.',
-    obj: 'Encontrar una secuencia de compuertas cuyo resultado sea exactamente el estado objetivo (la fase global no cuenta).',
+    intro: 'Cada reto te da un estado cuántico objetivo y lo resuelves en el compositor. Hay cuatro tipos: <b>🎯 Construye el estado</b> (desde cero), <b>✂️ Optimiza</b> (el mismo resultado con menos compuertas), <b>🐞 Encuentra el error</b> (arregla un circuito que falla) y <b>🔧 Hardware real</b> (solo compuertas nativas o qubits conectados en fila, como en un chip de verdad).',
+    obj: 'Encontrar un circuito cuyo resultado sea exactamente el estado objetivo (la fase global no cuenta) y que cumpla las reglas del reto, si las tiene.',
     pasos: [
-      'Elige un reto. Empieza por los <b>Fáciles</b> (verde) aunque sepas algo: calientan.',
-      'Pulsa <b>Resolver</b>: se abre el compositor con el número de qubits correcto y el objetivo arriba.',
-      'Coloca compuertas. La línea <b>"Similitud con el objetivo (fidelidad)"</b> se actualiza al instante.',
-      'Si te atascas, usa <b>💡 Pista</b>. Como último recurso, <b>👀 Ver solución</b>.',
+      'Elige un tipo con las pestañas y un reto. Empieza por los <b>Fáciles</b> (verde) aunque sepas algo: calientan.',
+      'Pulsa <b>Resolver</b>: se abre el compositor con el número de qubits correcto y el objetivo arriba. En «Optimiza» y «Encuentra el error» ya hay un circuito cargado.',
+      'Lee las <b>reglas</b> (etiquetas bajo el objetivo): máximo de compuertas, compuertas permitidas o conectividad.',
+      'Coloca compuertas. La línea <b>"Similitud con el objetivo (fidelidad)"</b> y el contador de compuertas se actualizan al instante.',
+      'Si te atascas, usa <b>💡 Pista</b>. Como último recurso, <b>👀 Ver solución</b> (la solución mostrada no suma XP: límpiala y constrúyela tú).',
     ],
-    ok: 'Cuando la fidelidad supera el 99.9 % aparece <b>✅ ¡Reto superado!</b> y la tarjeta queda marcada.',
+    ok: 'Cuando la fidelidad supera el 99.9 % <b>y</b> se cumplen las reglas aparece <b>✅ ¡Reto superado!</b> y la tarjeta queda marcada. Si el estado es correcto pero falla una regla, el compositor te dice cuál.',
     tips: [
       'Lee el objetivo como una receta: ¿qué resultados aparecen? ¿con qué probabilidad? ¿hay signos − o fases i?',
       'Probabilidad 50/50 → probablemente una H. Signo − → Z o una X antes de la H. Fase i → S.',
@@ -218,17 +219,19 @@
     pasos: [
       'Filtra por <b>Módulo</b> (el que estés estudiando) y por <b>Tipo</b> si quieres practicar algo concreto.',
       'Lee el enunciado e intenta resolverlo <b>antes</b> de abrir nada (en un papel, en el compositor o en Python).',
-      'Si te atascas, abre <b>💡 Pista</b>.',
-      'Abre <b>✅ Ver solución</b> y compara paso a paso con lo tuyo.',
-      'Si lo entendiste, pulsa <b>Lo resolví</b> para guardarlo.',
+      'Escribe tu respuesta en el recuadro <b>🧪 Comprueba tu respuesta</b>: números, bits, opciones o un circuito.',
+      'Pulsa <b>Comprobar</b> (o Enter). Lo que esté bien se marca en verde y lo que no, en rojo.',
+      'Si fallas dos veces, aparece el botón <b>💡 Abrir la pista</b>.',
+      'Al acertar se abre <b>✅ Ver solución</b>: compara tu razonamiento paso a paso.',
     ],
-    ok: 'No hay corrección automática: tú decides. Pregúntate "¿podría explicárselo a alguien?". Si sí, márcalo como resuelto.',
+    ok: 'Los 67 ejercicios se corrigen solos. Los números admiten varias formas: 0.5, 0,5, 1/2, 50 %, √2/2, pi/4… (con un pequeño margen de redondeo). Los de circuito comparan tu estado con el objetivo, salvo fase global.',
     tips: [
-      'Los ejercicios de tipo ⚛️ Compositor tienen un botón <b>Empezar en el compositor</b> con el circuito inicial preparado.',
+      'Los ejercicios de circuito tienen un botón <b>⚛️ Resolver en el compositor</b>: se corrige solo mientras colocas compuertas. También puedes escribir el circuito en OpenQASM dentro de la tarjeta.',
+      'Los ejercicios de proyecto (sin respuesta única) usan una <b>autoevaluación</b>: marca los criterios que cumple tu trabajo.',
       'Si una solución usa una palabra que no conoces, pasa el ratón por encima de las palabras subrayadas: verás su definición.',
       'Cada tarjeta tiene su propio botón ℹ️ con instrucciones del tipo de ejercicio.',
     ],
-    xp: '+5 XP por ejercicio', tiempo: '2–10 min cada uno', nivel: 'Básico → Avanzado',
+    xp: '+5 XP por ejercicio acertado', tiempo: '2–10 min cada uno', nivel: 'Básico → Avanzado',
   };
   H.tests = {
     t: 'Tests',
@@ -244,6 +247,7 @@
     tips: [
       'Las opciones se barajan cada vez: no memorices letras, entiende la idea.',
       'Si fallas varias de un tema, vuelve a la lección enlazada en el módulo.',
+      'Las preguntas que falles pasan a tu <a href="#/repaso">🔁 Repaso de hoy</a>: volverán a salir hasta que las domines.',
       'El examen final cambia de preguntas cada vez que lo haces.',
     ],
     xp: 'Hasta +50 XP por test (proporcional a tu mejor nota)', tiempo: '5–15 min', nivel: 'Todos',
@@ -268,7 +272,7 @@
     obj: 'Responder correctamente la pregunta usando lo que acabas de leer.',
     pasos: ['Lee la pregunta.', 'Pulsa la respuesta que creas correcta.', 'Lee la explicación (aciertes o no).', 'Pulsa <b>Marcar como completada</b> al final de la lección.'],
     ok: 'Si aciertas aparece <b>✅ ¡Correcto!</b> y ganas XP. Si fallas, la correcta se marca en verde: relee esa parte de la lección.',
-    tips: ['Solo cuenta el primer intento para el XP, pero puedes recargar la página para volver a intentarlo.'],
+    tips: ['Solo cuenta el primer intento para el XP, pero puedes recargar la página para volver a intentarlo.', 'Si fallas, la pregunta se añade a tu <a href="#/repaso">🔁 Repaso de hoy</a>.'],
     xp: '+5 XP al acertar', tiempo: '1 min', nivel: '—',
   };
   H.lesson = {
@@ -301,6 +305,48 @@
     xp: '—', tiempo: 'Consulta libre', nivel: 'Cero → Profesional',
   };
 
+  H.repaso = {
+    t: 'Repaso de hoy (repaso espaciado)',
+    intro: 'Tu memoria olvida rápido lo que no usa. Esta página te vuelve a preguntar lo que fallaste justo cuando estás a punto de olvidarlo.',
+    obj: 'Responder las tarjetas pendientes de hoy. Unos minutos al día bastan.',
+    pasos: [
+      'Las tarjetas llegan solas: preguntas de test y preguntas rápidas que fallas, y términos del glosario que marcas como "No lo sabía" (o con <b>＋ Al repaso</b>).',
+      'Pulsa <b>▶ Empezar repaso</b>. Responde cada pregunta; en las del glosario, piensa la respuesta, pulsa <b>Mostrar</b> y di si la sabías.',
+      'Si aciertas, la tarjeta sube de caja y vuelve más tarde: 1 día, 3, 7, 16 y 35 días.',
+      'Si fallas, vuelve a la caja 1 y te la preguntamos otra vez al final de la sesión.',
+    ],
+    ok: 'Al terminar ves tus aciertos y la fecha del próximo repaso. Cuando una tarjeta llega a la caja 6, ya está en tu memoria a largo plazo.',
+    tips: ['Repasa un poco cada día: la racha 🔥 cuenta los días seguidos.', 'Máximo 20 tarjetas por sesión para que no se haga pesado.', 'El repaso no da XP: da memoria.'],
+    xp: 'Sin XP', tiempo: '2–10 min al día', nivel: 'Todos',
+  };
+  H.nivel = {
+    t: 'Prueba de nivel',
+    intro: 'Unas preguntas cortas, una o dos por módulo, para saber qué sabes ya y por dónde te conviene empezar.',
+    obj: 'Responder con sinceridad. Si no sabes una, pulsa <b>🤷 No lo sé</b>: adivinar solo te haría empezar demasiado adelante.',
+    pasos: [
+      'Pulsa <b>Empezar</b>. Verás una pregunta cada vez.',
+      'Elige una respuesta o <b>🤷 No lo sé</b>. Puedes pulsar <b>Terminar ya</b> en cualquier momento.',
+      'Al final verás el resultado por módulo y el módulo recomendado para empezar.',
+    ],
+    ok: 'El módulo recomendado es el primero en el que fallaste (o dijiste "No lo sé"). Queda marcado con 🧭 en la ruta de aprendizaje.',
+    tips: ['No da XP ni cuenta para tu nivel.', 'Puedes repetirla cuando quieras.', 'Aunque empieces más adelante, los módulos anteriores siguen disponibles para consultar.'],
+    xp: 'Sin XP', tiempo: '3–5 min', nivel: 'Todos',
+  };
+  H.postcuantica = {
+    t: 'Criptografía post-cuántica, explicada',
+    intro: 'Una guía para entender la noticia de diciembre de 2026 sin alarmismo, qué significa "post-cuántico" y cómo se nota en tu navegador, tus apps y el código.',
+    obj: 'Saber responder: ¿ya descifran contraseñas los ordenadores cuánticos? (no), ¿qué es la criptografía post-cuántica? y ¿qué tengo que hacer yo?',
+    pasos: [
+      'Lee la respuesta corta del principio y la noticia paso a paso (rumores frente a hechos confirmados).',
+      'Abre los <b>mitos y realidad</b> que te generen dudas.',
+      'En <b>Pruébalo</b>, cifra un bit con el cifrado de retículos de juguete y ataca como Eva: primero con ruido 0 y luego con ruido ±2. Sube el ruido a ±8 y prueba 1 000 cifrados.',
+      'Mira en <b>apps y páginas</b> qué ya está protegido y qué no, y copia los comandos de <b>En código</b> para comprobarlo tú mismo.',
+    ],
+    ok: 'Sabes explicar con tus palabras por qué la noticia no significa que hoy se rompan contraseñas, por qué el ruido protege a LWE y qué hace X25519MLKEM768.',
+    tips: ['Los comandos de OpenSSL necesitan la versión 3.5 o superior (<code>openssl version</code>).', 'Si quieres dedicarte a esto, sigue con el módulo 13.', 'Es un tema que cambia rápido: la página indica la fecha de actualización y sus fuentes.'],
+    xp: 'Sin XP', tiempo: '15–30 min', nivel: 'Todos',
+  };
+
   // ------------------------------------------------------------------ Tipos de ejercicio
   H['ex:lapiz'] = {
     t: '✏️ Ejercicio de lápiz y papel',
@@ -310,9 +356,9 @@
       'Escribe el estado inicial como vector o ket (por ejemplo |0⟩ = (1, 0)).',
       'Aplica cada compuerta una a una (multiplica la matriz por el vector) y escribe el resultado intermedio.',
       'Para probabilidades: eleva al cuadrado el módulo de cada amplitud. Deben sumar 1.',
-      'Compara con <b>✅ Ver solución</b>.',
+      'Escribe el resultado en las casillas y pulsa <b>Comprobar</b>.',
     ],
-    ok: 'Tu resultado coincide con la solución (salvo una fase global, que no importa). Comprueba siempre que las probabilidades suman 1.',
+    ok: 'Las casillas se ponen en verde. Vale cualquier forma equivalente: 0.5, 1/2, 50 %, √2/2 ≈ 0.707… Comprueba siempre que las probabilidades suman 1.',
     tips: ['1/√2 ≈ 0.707 y (1/√2)² = 1/2.', 'i² = −1. El módulo al cuadrado de a + bi es a² + b².', 'Puedes verificar tu cálculo en el compositor.'],
   };
   H['ex:codigo'] = {
@@ -322,21 +368,22 @@
       'Lee qué tiene que hacer el programa y qué resultado se espera.',
       'Escríbelo en tu editor (si tienes Qiskit instalado) o en el <a href="#/lab/qasm">Editor OpenQASM</a> del curso.',
       'Ejecútalo y compara la salida con lo esperado.',
+      'Responde en <b>🧪 Comprueba tu respuesta</b> (salida esperada, opción correcta o el circuito en OpenQASM) y pulsa <b>Comprobar</b>.',
       'Abre <b>✅ Ver solución</b>: trae código completo con botón <b>Copiar</b>.',
     ],
-    ok: 'Tu programa produce la salida esperada (por ejemplo las mismas cuentas aproximadas). Pequeñas diferencias en las cuentas son normales: la medición es aleatoria.',
+    ok: 'La comprobación sale en verde. Si escribes un circuito, se compara su vector de estado con el objetivo (las mediciones no cuentan, salvo que el ejercicio pida medir).',
     tips: ['Para instalar Qiskit: <code>pip install qiskit qiskit-aer</code>. Ver <a href="#/recursos">Recursos</a>.', 'Recuerda: en Qiskit el qubit 0 es el bit de la <b>derecha</b> en los resultados.'],
   };
   H['ex:compositor'] = {
     t: '⚛️ Ejercicio en el compositor',
     intro: 'Se resuelve construyendo un circuito en el compositor visual.',
     pasos: [
-      'Si la tarjeta tiene <b>⚛️ Empezar en el compositor</b>, púlsalo: abre el circuito inicial preparado. Si no, abre el compositor desde Laboratorios.',
-      'Coloca las compuertas que creas necesarias.',
-      'Comprueba el resultado en <b>📊 Probabilidades</b> y en la pestaña <b>Estado</b>.',
-      'Vuelve a esta página y compara con <b>✅ Ver solución</b> (incluye el circuito dibujado).',
+      'Pulsa <b>⚛️ Resolver en el compositor</b>: se abre con el objetivo, las reglas y, si hace falta, un circuito de partida.',
+      'Coloca las compuertas que creas necesarias. La fidelidad con el objetivo se actualiza al instante.',
+      'Cuando aparezca <b>✅ ¡Ejercicio resuelto!</b>, vuelve con <b>Volver al ejercicio</b> y compara con <b>✅ Ver solución</b>.',
+      'También puedes escribir el circuito en OpenQASM en la propia tarjeta y pulsar <b>Comprobar</b>.',
     ],
-    ok: 'Las probabilidades y fases del compositor coinciden con lo que pide el enunciado.',
+    ok: 'El estado de tu circuito coincide con el objetivo (salvo fase global) y cumple las reglas del ejercicio (por ejemplo "al menos 2 CNOT").',
     tips: ['Usa la pestaña <b>Paso a paso</b> para ver qué hace cada columna.', 'Clic derecho borra una compuerta; Ctrl+Z deshace.'],
   };
   H['ex:concepto'] = {
@@ -346,9 +393,10 @@
       'Lee la pregunta despacio.',
       'Escribe (o di en voz alta) tu respuesta en 2–4 frases.',
       'Piensa un ejemplo que la apoye.',
+      'Elige en <b>🧪 Comprueba tu respuesta</b> las opciones que coinciden con tu idea y pulsa <b>Comprobar</b>.',
       'Compara con <b>✅ Ver solución</b>: ¿mencionaste la idea clave?',
     ],
-    ok: 'Tu respuesta contiene la idea principal de la solución, aunque la digas con otras palabras.',
+    ok: 'Aciertas las preguntas de comprobación y tu respuesta contiene la idea principal de la solución, aunque la digas con otras palabras.',
     tips: ['Desconfía de respuestas del tipo "porque es cuántico": busca el mecanismo concreto.', 'Las palabras subrayadas tienen definición al pasar el ratón.'],
   };
 
@@ -368,26 +416,57 @@
     const gates = [...new Set((r.sol.match(/[a-z]+(?=[ (])/g) || []).filter((g) => g !== 'q'))];
     const nOps = (r.sol.match(/;/g) || []).length;
     const lvl = ['', 'Fácil', 'Medio', 'Difícil'][r.level];
+    const T = (QC.retoTipos || {})[r.tipo] || ['🏆', 'Reto'];
+    const L = QC.learn;
+    const reglas = [];
+    if (r.maxPuertas != null) reglas.push(`Máximo <b>${r.maxPuertas}</b> compuerta${r.maxPuertas === 1 ? '' : 's'} (las mediciones no cuentan).`);
+    if (r.permitidas) reglas.push(`Solo puedes usar: <b>${r.permitidas.map(L.gateLabel).join(', ')}</b>. La paleta del compositor solo muestra esas.`);
+    if (r.conectividad === 'lineal') reglas.push(`Conectividad lineal: las compuertas de 2 qubits solo valen entre vecinos (${Array.from({ length: r.n }, (_, q) => 'q' + q).join('–')}) y no hay compuertas de 3 qubits.`);
+    const reglasHTML = reglas.length ? `<h4>📏 Reglas de este reto</h4><ul>${reglas.map((x) => `<li>${x}</li>`).join('')}</ul>` : '';
+    const PASOS = {
+      optimiza: [
+        `Pulsa <b>Resolver</b>: el compositor se abre con un circuito que <b>ya funciona</b> pero usa demasiadas compuertas.`,
+        'Mira la pestaña <b>Paso a paso</b>: busca compuertas que se anulan (H·H, X·X, T·T†), que actúan sobre qubits en |0⟩ sin efecto, o secuencias que equivalen a una sola compuerta.',
+        'Quita o sustituye compuertas (clic derecho borra). El contador <b>Compuertas: n / máx.</b> te dice cuánto te falta.',
+        'Comprueba que la fidelidad sigue en 100 % mientras reduces.',
+        'Si lo estropeas, <b>↺ Circuito inicial</b> lo restaura.',
+      ],
+      depura: [
+        `Pulsa <b>Resolver</b>: el compositor se abre con un circuito que <b>debería</b> producir el objetivo, pero tiene un fallo.`,
+        'Antes de tocar nada, compara el estado actual (pestaña <b>Estado</b>) con el objetivo: ¿qué sobra o qué falta?',
+        'Usa <b>Paso a paso</b> para encontrar la primera columna donde el estado se desvía de lo que esperas.',
+        'Corrige el fallo (orden de compuertas, control y objetivo intercambiados, una compuerta de más o equivocada).',
+        'Si lo empeoras, <b>↺ Circuito inicial</b> lo restaura.',
+      ],
+      hardware: [
+        `Pulsa <b>Resolver</b>: el compositor se abre con <b>${r.n} qubit${r.n > 1 ? 's' : ''}</b> y una paleta reducida a las compuertas del chip.`,
+        'Escribe primero (en papel) el circuito "ideal" con las compuertas de siempre.',
+        'Traduce cada compuerta prohibida a las permitidas usando identidades (están en el <a href="#/chuleta">Manual de compuertas</a>, nivel profesional).',
+        'Si hay conectividad lineal, usa el qubit del medio como intermediario.',
+        'Vigila la fidelidad y la lista de reglas incumplidas bajo el objetivo.',
+      ],
+    };
     const tipsByLevel = {
       1: ['Una o dos compuertas bastan.', 'Pregúntate: ¿hace falta superposición (H)? ¿un 1 (X)? ¿una fase (Z, S)?'],
       2: ['Construye el estado por partes: primero las probabilidades, después los signos o el entrelazamiento.', 'Para entrelazar: H en un qubit y luego CNOT desde él.'],
       3: ['Mira si el estado se puede separar en qubits independientes (producto). Si sí, prepara cada qubit por su cuenta.', 'El orden importa: una fase antes o después de la CNOT da resultados distintos.'],
     };
+    const numTipo = R.filter((x) => x.tipo === r.tipo).findIndex((x) => x.id === r.id) + 1;
     return {
-      t: `Reto ${i + 1}: ${r.title}`,
+      t: `${T[0]} ${T[1]} ${numTipo}: ${r.title}`,
       intro: `Dificultad: <b>${lvl}</b> · ${r.n} qubit${r.n > 1 ? 's' : ''}. ${r.desc}`,
-      obj: `Construir un circuito cuyo estado final sea <span class="ket-out" style="display:inline-block;padding:2px 8px">${esc(r.targetText)}</span>`,
-      pasos: [
+      obj: `${r.tipo === 'optimiza' ? 'Conseguir con menos compuertas' : r.tipo === 'depura' ? 'Arreglar el circuito para que dé' : 'Construir un circuito cuyo estado final sea'} <span class="ket-out" style="display:inline-block;padding:2px 8px">${esc(r.targetText)}</span>${reglas.length ? ' cumpliendo las reglas.' : ''}`,
+      pasos: PASOS[r.tipo] || [
         `Pulsa <b>Resolver</b> (o ya estás en él): el compositor se abre con <b>${r.n} qubit${r.n > 1 ? 's' : ''}</b> fijos, todos empezando en |0⟩.`,
         'Mira la tabla de abajo: qué resultados deben aparecer, con qué probabilidad y con qué signo.',
         'Coloca la primera compuerta y observa cómo cambian las barras de probabilidad.',
         'Vigila la línea <b>"Similitud con el objetivo (fidelidad)"</b>: cuanto más cerca del 100 %, mejor vas.',
         'Si las probabilidades ya coinciden pero la fidelidad no llega al 100 %, te falta corregir un <b>signo o fase</b> (prueba Z, S o S†).',
       ],
-      ok: 'Al superar el <b>99.9 %</b> de fidelidad aparece <b>✅ ¡Reto superado!</b>. La fase global no importa: si todo el estado está multiplicado por −1 o por i, también cuenta como correcto.',
+      ok: `Al superar el <b>99.9 %</b> de fidelidad${reglas.length ? ' <b>y</b> cumplir las reglas' : ''} aparece <b>✅ ¡Reto superado!</b>. La fase global no importa: si todo el estado está multiplicado por −1 o por i, también cuenta como correcto.`,
       tips: [...tipsByLevel[r.level], 'Usa <b>💡 Pista</b> antes de <b>👀 Ver solución</b>.'],
       xp: '+20 XP la primera vez', tiempo: ['', '1–3 min', '3–8 min', '5–15 min'][r.level], nivel: lvl,
-      extra: `<h4>🔍 Desglose del objetivo</h4>${tbl}
+      extra: `${reglasHTML}<h4>🔍 Desglose del objetivo</h4>${tbl}
         <details class="ex-d"><summary>🧩 Mini-pista: qué compuertas usa la solución de referencia</summary><div class="ex-body">${nOps} compuerta${nOps > 1 ? 's' : ''} en total, de estos tipos: ${gates.map((g) => `<span class="tag">${esc(GATE_NAMES[g] || g)}</span>`).join(' ')}</div></details>`,
     };
   }
@@ -401,8 +480,9 @@
       ...base,
       t: `${base.t.split(' ')[0]} ${e.t}`,
       intro: base.intro + (mod ? ` Pertenece al <a href="#/m/${mod.id}">Módulo ${mod.id}: ${UI.esc(mod.title)}</a>.` : ''),
-      obj: `Resolver: <i>${e.t}</i>. ${e.abrir ? 'Tienes un circuito inicial preparado en el compositor.' : ''}${e.pista ? ' Hay una pista disponible si la necesitas.' : ''}`,
-      xp: '+5 XP al marcarlo como resuelto', tiempo: ['', '2–4 min', '4–8 min', '8–15 min'][e.nivel] || '', nivel: NIV[e.nivel] || '',
+      obj: `Resolver: <i>${e.t}</i>. ${e.check && e.check.estado ? 'Se resuelve construyendo un circuito: en el compositor (se corrige solo) o en OpenQASM dentro de la tarjeta.' : e.check ? 'Escribe tu respuesta en <b>🧪 Comprueba tu respuesta</b> y pulsa <b>Comprobar</b>.' : ''}${e.pista ? ' Hay una pista disponible si la necesitas.' : ''}`,
+      ok: e.check && e.check.estado ? H['ex:compositor'].ok : base.ok,
+      xp: '+5 XP al acertar la comprobación', tiempo: ['', '2–4 min', '4–8 min', '8–15 min'][e.nivel] || '', nivel: NIV[e.nivel] || '',
     };
   }
 
