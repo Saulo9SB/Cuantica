@@ -621,11 +621,14 @@ tr.hl td { background: rgba(139, 92, 246, 0.14); }
 .pq-rumor { color: var(--muted); border-style: dashed; }
 .pq-ico { font-size: 1.6rem; line-height: 1; }
 .pq-pill { margin-left: auto; padding: 1px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: var(--panel-2); color: var(--accent-2); white-space: nowrap; }
-.pq-mitos summary { display: flex; gap: 10px; align-items: center; }
+.pq-mitos .ev-t { flex: 1; }
+.pq-mitos .pq-pill { margin-left: 0; }
+.pq-mitos .ev-body { padding-left: 14px; }
 .pq-app-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pq-app-head h3 { margin: 0; font-size: 1.02rem; }
 .pq-swap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; font-family: var(--mono); font-size: 0.8rem; }
 .pq-old { padding: 2px 8px; border-radius: 6px; background: rgba(248, 113, 113, 0.12); color: var(--red); text-decoration: line-through; text-decoration-color: rgba(248, 113, 113, 0.5); }
+.pq-old.same { text-decoration: none; color: var(--muted); background: var(--panel-2); }
 .pq-new { padding: 2px 8px; border-radius: 6px; background: rgba(52, 211, 153, 0.12); color: var(--green); }
 .pq-code h3 { margin: 18px 0 4px; font-size: 1.02rem; }
 .pq-code p { margin: 0 0 6px; }
@@ -637,6 +640,7 @@ tr.hl td { background: rgba(139, 92, 246, 0.14); }
 .lwe-tab-wrap { overflow-x: auto; }
 .lwe-tab { font-family: var(--mono); font-size: 0.82rem; border-collapse: collapse; }
 .lwe-tab th, .lwe-tab td { padding: 2px 9px; text-align: right; }
+.lwe-tab th { text-transform: none; font-family: var(--mono); font-size: 0.85rem; }
 .lwe-tab .lwe-b { color: var(--accent-2); font-weight: 700; border-left: 1px solid var(--border); }
 .lwe-tab .lwe-e { color: var(--pink); }
 .lwe-tab tr.sel td { background: rgba(34, 211, 238, 0.14); }

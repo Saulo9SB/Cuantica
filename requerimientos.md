@@ -18,7 +18,7 @@ Prerrequisito mínimo: saber programar algo básico (cualquier lenguaje) y álge
 
 ### RF-01 Ruta de aprendizaje (curso)
 
-- 12 módulos progresivos, cada uno con varias lecciones (67 lecciones en total):
+- 13 módulos progresivos, cada uno con varias lecciones (78 lecciones en total):
   1. Fundamentos y matemáticas mínimas
   2. El qubit
   3. Compuertas de un qubit
@@ -31,6 +31,7 @@ Prerrequisito mínimo: saber programar algo básico (cualquier lenguaje) y álge
   10. Algoritmos variacionales y Quantum Machine Learning (VQE, QAOA, QML)
   11. Historia y personas que crearon el campo
   12. Carrera profesional, laboratorios y siguientes pasos
+  13. Ciberseguridad cuántica de cero a avanzado, por niveles (0 Desde cero, 1 Básico, 2 Intermedio, 3 Avanzado y Carrera): frentes y puestos, nuevos algoritmos, grandes empresas, recetas por tecnología, migración post-cuántica paso a paso, ataques y defensas, herramientas del oficio, arquitectura avanzada y plan de 12 meses para llegar a especialista
 - Cada lección: explicación sencilla, analogías, fórmulas legibles, matrices, diagramas, código (Qiskit/QASM), "dato clave", "error común" y una **pregunta de comprobación** inmediata.
 - Circuitos incrustados en las lecciones que se pueden **abrir en el laboratorio** con un clic.
 - Navegación anterior/siguiente y marcado de lección completada.
@@ -62,7 +63,7 @@ Prerrequisito mínimo: saber programar algo básico (cualquier lenguaje) y álge
 - Al menos 5 ejercicios por módulo técnico (1–10, 12) y 3 de historia, de cuatro tipos: lápiz y papel, código (Python/QASM), compositor y concepto.
 - Cada ejercicio tiene nivel (básico, intermedio, avanzado), pista y solución desplegables; la solución puede incluir código ejecutable y un circuito interactivo que se abre en el compositor.
 - Filtros por módulo y tipo; enlace desde la página de cada módulo y desde el buscador.
-- **Autocorrección de los 67 ejercicios** (recuadro "🧪 Comprueba tu respuesta" y botón Comprobar, también con Enter):
+- **Autocorrección de los 75 ejercicios** (recuadro "🧪 Comprueba tu respuesta" y botón Comprobar, también con Enter):
   - respuestas numéricas que aceptan formas equivalentes (`0.5`, `0,5`, `1/2`, `50 %`, `√3/2`, `sqrt(3)/2`, `pi/3`, `60°`) con un margen de redondeo, evaluadas con una lista blanca de caracteres (nunca código arbitrario);
   - respuestas cortas de texto (p. ej. bits `001`, sin importar `|⟩` ni espacios);
   - opción múltiple, también con varias respuestas correctas;
@@ -101,8 +102,18 @@ Prerrequisito mínimo: saber programar algo básico (cualquier lenguaje) y álge
 - **Historia** en 6 etapas con hitos desplegables (qué pasó y por qué importa hoy, con enlace a la lección relacionada) y fichas de 44 personas filtrables por área (fundadores, entrelazamiento, teoría, algoritmos, criptografía, corrección de errores, hardware, software).
 - **Aplicaciones** por área con: el problema en palabras simples, por qué lo clásico no basta, qué aporta lo cuántico, algoritmos, ejemplos reales, mito frente a realidad, madurez (1–5) y horizonte temporal; sección "¿me afecta?" por perfil y guía para leer noticias con espíritu crítico.
 - **Recursos**: guía paso a paso para la primera ejecución en hardware real, comparativa de plataformas, el mismo programa (estado de Bell) en Qiskit, Cirq, PennyLane, OpenQASM y Q#, recursos por nivel, certificaciones y plan de 12 semanas.
-- **Glosario** bilingüe de 112 términos, cada uno con explicación simple y definición técnica, filtros por 9 categorías, índice A–Z y tarjetas de repaso.
+- **Glosario** bilingüe de 120 términos, cada uno con explicación simple y definición técnica, filtros por 9 categorías, índice A–Z y tarjetas de repaso.
 - **Definiciones emergentes (tooltips)**: los términos del glosario se subrayan automáticamente en lecciones, ejercicios, ayudas y páginas de Explorar; al pasar el ratón o enfocar con el teclado muestran la explicación simple y la técnica.
+- **Criptografía post-cuántica, explicada** (`#/postcuantica`, en el menú Explorar):
+  - la noticia de diciembre de 2026 (artículos de Anthropic, aviso de la NSA y declaración conjunta) con rumores y hechos diferenciados, y una respuesta directa: los ordenadores cuánticos **no** descifran contraseñas hoy;
+  - mitos y realidad, qué significa "post-cuántico" (y la diferencia con la criptografía cuántica), qué piezas del cifrado cambian (acuerdo de claves y firmas) y cuáles no (AES-256, hashes de contraseñas);
+  - estándares (ML-KEM, ML-DSA, SLH-DSA, FN-DSA, HQC) y tamaños medidos con OpenSSL 3.5;
+  - cómo se ve en 10 tipos de aplicaciones y páginas, con su estado (ya funciona, en despliegue, en preparación o no hace falta cambiarlo);
+  - 9 ejemplos de código ejecutados de verdad (OpenSSL, nginx, SSH, Python);
+  - un cifrado de retículos de juguete (LWE de Regev, módulo 97) para cifrar y descifrar un bit, ver el papel del ruido y atacar con Gauss y con fuerza bruta, con extrapolación del tiempo hasta ML-KEM-768;
+  - qué hacer según el perfil, calendario 2016–2035 y fuentes con fecha de actualización.
+- La página de **Historia** muestra la noticia en una caja destacada y un hito de 2026 enlazado a la guía.
+- **Novedades 2026** (`#/novedades`): las noticias del año explicadas con el curso (qué pasó, por qué importa, qué mirar con lupa y qué lección lo explica), filtrables por tema, con una gráfica de cuántos qubits hacen falta para romper RSA-2048 y un mini test. La noticia de Anthropic enlaza a la guía post-cuántica.
 - Ejemplos de Python/Qiskit listos para ejecutar en la carpeta `ejemplos/` (12 scripts: de Bell a Shor, PQC, ruido/mitigación y QAOA), enlazados desde las lecciones correspondientes.
 
 ### RF-06 Progreso y gamificación
@@ -138,6 +149,7 @@ js/pages.js             Página de ejercicios resueltos y autocorrección
 js/pages-manual.js      Manual de compuertas
 js/pages-explorar.js    Glosario, historia, aplicaciones, recursos, progreso
 js/pages-aprendizaje.js Repaso de hoy y prueba de nivel
+js/pages-postcuantica.js Criptografía post-cuántica explicada y LWE de juguete
 js/app.js               Enrutador por hash (#/...), progreso, tests
 ejemplos/*.py           Scripts Qiskit reales
 tests/                  Pruebas del simulador y del contenido (Node.js) y de los ejemplos (Python)
@@ -146,23 +158,25 @@ tests/                  Pruebas del simulador y del contenido (Node.js) y de los
 ## 6. Criterios de aceptación (verificados)
 
 - [x] Abrir `index.html` muestra el inicio con progreso y nivel.
-- [x] Las 12 rutas de módulo y sus 67 lecciones se pueden leer y marcar.
+- [x] Las 13 rutas de módulo y sus 78 lecciones se pueden leer y marcar.
 - [x] Un estado de Bell en el compositor da 50 % |00⟩ y 50 % |11⟩.
 - [x] Los 8 ejemplos de código QASM se ejecutan y muestran histograma.
 - [x] BB84 con Eve activada muestra QBER ≈ 25 % (medido: 24.6 % en 200 ejecuciones).
 - [x] Grover con 3 qubits alcanza >94 % de probabilidad tras 2 iteraciones (medido: 94.5 %).
-- [x] Los 12 tests de módulo y el examen final funcionan y guardan puntuación (133 preguntas).
+- [x] Los 13 tests de módulo y el examen final funcionan y guardan puntuación (150 preguntas).
 - [x] Los 33 retos (16 de construir, 6 de optimizar, 6 de encontrar el error y 5 de hardware real) se verifican automáticamente: cada solución cumple sus reglas, el circuito inicial de "Optimiza" alcanza el objetivo pero se pasa del máximo, el de "Encuentra el error" no lo alcanza, y la solución mostrada no suma XP.
 - [x] Las 23 pruebas del simulador pasan en Node.js.
-- [x] Los 67 ejercicios se muestran y sus 13 circuitos de solución se dibujan. Los 67 aceptan su respuesta correcta y rechazan una vacía, en la página y en la prueba de contenido; los 7 de circuito también se resuelven en el compositor.
-- [x] El repaso espaciado programa bien las cajas (caja 2 → mañana, caja 3 → 3 días, fallo → hoy), la racha cuenta días seguidos y una sesión completa termina con su resumen; las 312 tarjetas posibles (preguntas de test, preguntas rápidas y términos) se resuelven.
+- [x] Los 75 ejercicios se muestran y sus 13 circuitos de solución se dibujan. Los 75 aceptan su respuesta correcta y rechazan una vacía, en la página y en la prueba de contenido; los 7 de circuito también se resuelven en el compositor.
+- [x] El repaso espaciado programa bien las cajas (caja 2 → mañana, caja 3 → 3 días, fallo → hoy), la racha cuenta días seguidos y una sesión completa termina con su resumen; las 348 tarjetas posibles (preguntas de test, preguntas rápidas y términos) se resuelven.
 - [x] La prueba de nivel recomienda el módulo del primer fallo o "No lo sé" y lo marca en la ruta.
 - [x] Paso a paso del GHZ de 3 qubits: 4 estados (inicio + 3 columnas) con el aviso de entrelazamiento correcto; la matriz U del estado de Bell coincide con el cálculo a mano.
 - [x] Los ejemplos de Python 01–07 y 09–12 se ejecutan con Qiskit 2.6.3 sin errores ni avisos de obsolescencia (el 08 requiere cuenta de IBM). Resultados: VQE = −1.857275 Ha (exacto), Shor factoriza 15 y 21, QAOA da 37 % de cortes óptimos (6 % al azar), mitigación lectura + ZNE lleva ⟨Z₀Z₁⟩ de 0.82 a 0.99.
 - [x] Los fragmentos de Python de lecciones y ejercicios se ejecutan sin fallos (salvo los que necesitan cuenta en la nube o GPU).
 - [x] Revisión visual en Chromium (escritorio 1440 px, móvil 390 px, tema claro y oscuro) sin errores de consola.
-- [x] Los 118 paneles de ayuda (8 laboratorios, 33 retos, 67 ejercicios y 10 páginas) tienen objetivo, pasos y criterio de éxito; los botones abren el panel y se cierra con Esc.
-- [x] Las 67 lecciones muestran su resumen "En 30 segundos".
-- [x] Las 22 pruebas de contenido pasan: 25 matrices del manual iguales a las calculadas, 24 inversas, 17 identidades, 7 macros, 133 respuestas de test, autocorrección de los 67 ejercicios, reglas de los 33 retos, repaso espaciado, prueba de nivel y ~385 enlaces internos válidos.
-- [x] Recorrido automático de los 272 enlaces internos que aparecen en las páginas renderizadas sin ninguna página rota.
+- [x] Los 127 paneles de ayuda (8 laboratorios, 33 retos, 75 ejercicios y 11 páginas) tienen objetivo, pasos y criterio de éxito; los botones abren el panel y se cierra con Esc.
+- [x] Las 78 lecciones muestran su resumen "En 30 segundos".
+- [x] Las 25 pruebas de contenido pasan: 25 matrices del manual iguales a las calculadas, 24 inversas, 17 identidades, 7 macros, 150 respuestas de test, autocorrección de los 75 ejercicios, reglas de los 33 retos, repaso espaciado, prueba de nivel y ~385 enlaces internos válidos.
+- [x] Recorrido automático de los 288 enlaces internos que aparecen en las páginas renderizadas sin ninguna página rota.
+- [x] Guía post-cuántica: los comandos de OpenSSL 3.5.7 (ML-KEM: mismo secreto en ambos lados; ML-DSA: firma de 3 309 bytes válida y rechazada si cambia el mensaje), `ssh -Q kex` (OpenSSH 10.3) y la consulta a servidores reales (cloudflare.com y google.com negocian X25519MLKEM768; certificados aún ECDSA) se ejecutaron el 4-dic-2026; los ejemplos de Python (kyber-py, dilithium-py, cryptography, hashlib.scrypt y el escáner de inventario del módulo 13) se ejecutan sin errores.
+- [x] LWE de juguete: con ruido ±2 los 2 400 cifrados de prueba se descifran bien, sin ruido Gauss recupera siempre el secreto, con ruido falla, la fuerza bruta (n = 2) encuentra el secreto y con ruido ±8 aparecen errores de descifrado.
 - [x] Los ejemplos del estado de Bell en Qiskit, Cirq y PennyLane de la página de recursos se ejecutan sin errores ni avisos de obsolescencia.

@@ -91,7 +91,7 @@
   function human(log10s) {
     if (log10s < Math.log10(1)) return 'menos de 1 s';
     const s = Math.pow(10, log10s);
-    if (log10s < 2) return s.toFixed(s < 10 ? 1 : 0) + ' s';
+    if (log10s < 2) return s.toLocaleString('es', { maximumFractionDigits: s < 10 ? 1 : 0 }) + ' s';
     if (log10s < Math.log10(7200)) return (s / 60).toFixed(0) + ' min';
     if (log10s < Math.log10(172800)) return (s / 3600).toFixed(0) + ' h';
     if (log10s < Math.log10(31557600 * 2)) return (s / 86400).toFixed(0) + ' días';
@@ -171,8 +171,9 @@
     $('#lweMany', host).onclick = () => {
       let bad = 0;
       for (let i = 0; i < 1000; i++) { const bit = i % 2, c = L.encrypt(k, bit); if (L.decrypt(k, c).bit !== bit) bad++; }
-      $('#lweManyOut', host).innerHTML = bad ? `<span class="bad-txt">${bad} de 1 000 se descifraron mal (${(bad / 10).toFixed(1)} %). Con ±${k.B}, la suma de errores a veces pasa de 24.</span>`
-        : `<span class="ok-txt">✅ Los 1 000 se descifraron bien${k.B ? `: con ±${k.B} la suma de errores nunca llega a 24 (como mucho ${k.B * k.m})` : ''}.</span>`;
+      $('#lweManyOut', host).innerHTML = bad ? `<span class="bad-txt">${bad} de 1 000 se descifraron mal (${(bad / 10).toLocaleString('es', { maximumFractionDigits: 1 })} %). Con ±${k.B}, la suma de errores a veces pasa de 24.</span>`
+        : `<span class="ok-txt">✅ Los 1 000 se descifraron bien${!k.B ? '' : k.B * k.m < k.q / 4 ? `: con ±${k.B} la suma de errores nunca llega a 24 (como mucho ${k.B * k.m})`
+          : `, pero con suerte: los errores de esta clave salieron pequeños. Genera nuevas claves: con ±${k.B} suelen aparecer fallos`}.</span>`;
     };
     $('#lweGauss', host).onclick = () => {
       const s2 = L.solve(k.A, k.b, k.q);
@@ -197,7 +198,7 @@
         const lk = 768 * Math.log10(3329);
         rows.push(['ML-KEM-768 (real)', `3329<sup>768</sup> ≈ 10<sup>${Math.round(lk)}</sup>`, human(lk - Math.log10(rate)), false]);
         out.innerHTML = (full
-          ? `<p class="small">Eva probó los <b>${r.total.toLocaleString('es')}</b> secretos posibles en ${(r.ms / 1000).toFixed(2)} s y se quedó con los que dejan errores entre −${k.B} y ${k.B}: ${r.found.length === 1 && ok ? '<b>encontró el secreto</b>' : r.found.length ? `<b>${r.found.length} candidatos</b>${ok ? ', entre ellos el de verdad' : ''}` : 'ninguno'}. Con n tan pequeño, la fuerza bruta funciona.</p>`
+          ? `<p class="small">Eva probó los <b>${r.total.toLocaleString('es')}</b> secretos posibles en ${(r.ms / 1000).toLocaleString('es', { maximumFractionDigits: 2 })} s y se quedó con los que dejan errores entre −${k.B} y ${k.B}: ${r.found.length === 1 && ok ? '<b>encontró el secreto</b>' : r.found.length ? `<b>${r.found.length} candidatos</b>${ok ? ', entre ellos el de verdad' : ''}` : 'ninguno'}. Con n tan pequeño, la fuerza bruta funciona.</p>`
           : `<p class="small">Con n = ${k.n} hay ${Math.pow(97, k.n).toLocaleString('es')} secretos posibles: Eva probó ${r.tried.toLocaleString('es')} para medir su velocidad y paró.</p>`) +
           `<div class="table-wrap"><table class="small"><tr><th>Tamaño</th><th>Secretos posibles</th><th>Tiempo a tu velocidad (${Math.round(rate).toLocaleString('es')} por segundo)</th></tr>${rows.map(([a, b, c, cur]) => `<tr${cur ? ' class="hl"' : ''}><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join('')}</table></div>` +
           box('info', 'Los atacantes reales no prueban uno a uno', 'Usan <b>reducción de retículos</b> (algoritmos como BKZ), mucho mejores que la fuerza bruta. Aun así, para ML-KEM-768 el mejor ataque conocido cuesta tanto como romper AES-192 (categoría 3 del NIST). El atajo cuántico que encontró Anthropic en 2026 es teórico y solo gana con tamaños mucho mayores que los que se usan.');
@@ -217,7 +218,7 @@
       <div class="pq-answer card">
         <div class="pq-answer-q">¿Las computadoras cuánticas ya están descifrando contraseñas?</div>
         <div class="pq-answer-a">No.</div>
-        <p>${N.corto}</p>
+        <p>${N.corto.replace(/^No: n/, 'N')}</p>
       </div>
 
       <h2 id="pq-noticia">📰 La noticia, paso a paso</h2>
@@ -251,7 +252,7 @@
       <p class="muted">Leyenda: ${Object.keys(ESTADO).map(estado).join(' ')}</p>
       <div class="grid g2 pq-apps">${D.apps.map((a) => `<div class="card pq-app">
         <div class="pq-app-head"><span class="pq-ico">${a.ico}</span><h3>${esc(a.t)}</h3><span class="spacer"></span>${estado(a.estado)}</div>
-        <div class="pq-swap"><span class="pq-old">${esc(a.antes)}</span><span aria-hidden="true">→</span><span class="pq-new">${esc(a.ahora)}</span></div>
+        <div class="pq-swap"><span class="pq-old${a.estado === 'ok' ? ' same' : ''}">${esc(a.antes)}</span><span aria-hidden="true">${a.estado === 'ok' ? '=' : '→'}</span><span class="pq-new">${esc(a.ahora)}</span></div>
         <p class="small">${a.que}</p>
         ${a.quien !== '—' ? `<p class="small"><b>¿Quién lo usa?</b> ${a.quien}</p>` : ''}
         <p class="small muted"><b>¿Lo notas?</b> ${a.ves}</p></div>`).join('')}</div>

@@ -34,10 +34,12 @@ python -m http.server 8000
 | 🔁 Repaso de hoy | Repaso espaciado (cajas de Leitner: hoy, 1, 3, 7, 16 y 35 días). Las preguntas falladas de tests y lecciones, y los términos del glosario marcados como "No lo sabía", vuelven justo antes de olvidarse. Sesiones de 20 tarjetas, racha de días y contador en el menú |
 | 🧭 Prueba de nivel | 14 preguntas (una o dos por módulo, con "No lo sé") que recomiendan por qué módulo empezar; el módulo queda marcado en la ruta |
 | 📝 Tests | 150 preguntas con explicación + examen final aleatorio |
+| 🛡️ Módulo 13: Ciberseguridad cuántica | Ruta de **cero a avanzado** en 11 lecciones por niveles (0 Desde cero, 1 Básico, 2 Intermedio, 3 Avanzado y Carrera): los cuatro frentes y los puestos de trabajo, los nuevos algoritmos, cómo lo hacen las grandes empresas, recetas por tecnología, una migración post-cuántica paso a paso (inventario CBOM, teorema de Mosca, prioridades) con un escáner de inventario en Python, ataques que hay que conocer (canales laterales como KyberSlash, hackeo de QKD, la IA), herramientas del oficio con comandos probados (OpenSSL 3.5, OpenSSH 10, Wireshark), arquitectura avanzada y un plan de 12 meses con proyectos de portafolio para llegar a especialista |
+| 🛡️ Criptografía post-cuántica, explicada | Página `#/postcuantica`: la noticia de diciembre de 2026 (artículos de Anthropic, aviso de la NSA y declaración conjunta de ocho empresas) separando rumores de hechos, por qué **no** significa que hoy se descifren contraseñas, mitos y realidad, qué es "post-cuántico", qué pieza del cifrado cambia y cuál no, estándares y tamaños medidos, cómo se ve en 10 tipos de apps y páginas (HTTPS, mensajería, SSH, banca, certificados, contraseñas, passkeys, firmware, VPN, discos), código probado (OpenSSL, nginx, SSH y Python con ML-KEM, ML-DSA, híbrido X25519 + ML-KEM + AES y hash de contraseñas), un **cifrado de retículos de juguete (LWE)** para cifrar, descifrar y atacar (Gauss y fuerza bruta), qué hacer según tu perfil, calendario y fuentes |
 | 📐 Manual de compuertas | De cero a profesional en 6 pestañas: qué es una compuerta, 15 fichas de 1 qubit y 10 de varios qubits (explicación simple, analogía, matriz, Bloch, tabla de verdad, probador interactivo, errores típicos, código en Qiskit/QASM/Cirq/PennyLane), medición y control, 17 identidades verificadas en vivo, Clifford + T, compuertas nativas y chuleta imprimible |
-| 📚 Glosario | 112 términos español/inglés, cada uno explicado **en simple** y **técnico**, 9 categorías, índice A–Z y tarjetas de repaso |
+| 📚 Glosario | 120 términos español/inglés, cada uno explicado **en simple** y **técnico**, 9 categorías, índice A–Z y tarjetas de repaso |
 | 📰 Novedades 2026 | 12 noticias del año explicadas con el curso (qué pasó, por qué importa, qué mirar con lupa y qué lección lo explica), filtrables por tema; gráfica de cuántos qubits hacen falta para romper RSA-2048 (2012→2026) y mini test de 5 preguntas. Revisado el 4-dic-2026 |
-| 🕰️ Historia | 6 etapas y 44 hitos desplegables (qué pasó y por qué importa hoy) y 44 personas filtrables por área |
+| 🕰️ Historia | 6 etapas y 44 hitos desplegables (qué pasó y por qué importa hoy) y 44 personas filtrables por área. Caja "En las noticias" con la alarma post-cuántica de diciembre de 2026 y su hito en la línea de tiempo |
 | 🌐 Aplicaciones | 9 áreas explicadas a fondo: el problema, por qué lo clásico no basta, qué aporta lo cuántico, ejemplos reales, mito frente a realidad y madurez; "¿me afecta?" según tu perfil y cómo leer noticias |
 | 🔬 Recursos | Guía paso a paso para tu primera ejecución en hardware real, comparativa de plataformas, el mismo programa en Qiskit, Cirq, PennyLane, OpenQASM y Q#, recursos por nivel y plan de 12 semanas |
 | 📈 Progreso | XP y nivel del 1 al 100 guardados en el navegador (exportables), desglose de XP por categoría, "tu siguiente paso" recomendado e insignias |
@@ -97,9 +99,11 @@ js/pages.js           Ejercicios resueltos y su autocorrección
 js/pages-manual.js    Manual de compuertas (fichas, probador, identidades)
 js/pages-explorar.js  Glosario, historia, aplicaciones, recursos y progreso
 js/pages-aprendizaje.js  Repaso de hoy (#/repaso) y prueba de nivel (#/nivel)
+js/pages-postcuantica.js Criptografía post-cuántica explicada (#/postcuantica) y LWE de juguete
 js/content/           Módulos, preguntas, glosario, personas, retos, ejercicios, compuertas,
                       ayudas (ayuda.js), resúmenes de lección (resumenes.js), Explorar (explorar.js),
-                      autocorrección de ejercicios (ejercicios-check.js), prueba de nivel (nivel.js)
+                      autocorrección de ejercicios (ejercicios-check.js), prueba de nivel (nivel.js),
+                      módulo 13 (modulos-4.js), datos de la guía post-cuántica (postcuantica.js)
 js/labs/              Un archivo por laboratorio
 ejemplos/             Scripts Qiskit
 tests/                Pruebas del simulador, del contenido y de los ejemplos
@@ -119,7 +123,7 @@ node tests/simulador.test.js
 node tests/contenido.test.js
 ```
 
-22 pruebas sobre el contenido (sin dependencias): IDs únicos, respuestas de los tests dentro de rango, retos resolubles, glosario completo, **las 25 matrices escritas del manual comparadas con las calculadas por el simulador** (incluidas las paramétricas), inversas e identidades verdaderas, macros de 2 qubits frente a las matrices de Qiskit, ayudas completas para cada tarea y ~385 enlaces internos que apuntan a páginas existentes. También comprueba las mejoras de aprendizaje: que la respuesta correcta de **cada uno de los 67 ejercicios** pasa su autocorrección y una vacía no; que cada reto cumple sus reglas (en "Optimiza" el circuito inicial alcanza el objetivo pero se pasa del máximo; en "Encuentra el error" no lo alcanza); los formatos numéricos admitidos (y que no se evalúa código arbitrario); las cajas e intervalos del repaso espaciado y la racha; que todas las tarjetas de repaso se resuelven; y que la prueba de nivel cubre los módulos 1–10.
+25 pruebas sobre el contenido (sin dependencias): IDs únicos, respuestas de los tests dentro de rango, retos resolubles, glosario completo, **las 25 matrices escritas del manual comparadas con las calculadas por el simulador** (incluidas las paramétricas), inversas e identidades verdaderas, macros de 2 qubits frente a las matrices de Qiskit, ayudas completas para cada tarea y ~500 enlaces internos que apuntan a páginas existentes. También comprueba las mejoras de aprendizaje: que la respuesta correcta de **cada uno de los 75 ejercicios** pasa su autocorrección y una vacía no; que cada reto cumple sus reglas (en "Optimiza" el circuito inicial alcanza el objetivo pero se pasa del máximo; en "Encuentra el error" no lo alcanza); los formatos numéricos admitidos (y que no se evalúa código arbitrario); las cajas e intervalos del repaso espaciado y la racha; que todas las tarjetas de repaso se resuelven; y que la prueba de nivel cubre los módulos 1–10. Además, que cada módulo tiene test y ejercicios, que la guía post-cuántica está completa (noticia, mitos, apps, código, fuentes y tamaños medidos) y que el cifrado LWE de juguete descifra bien con ruido pequeño, cae ante Gauss sin ruido, resiste con ruido y falla al descifrar con demasiado ruido.
 
 ```bash
 python tests/ejemplos.py

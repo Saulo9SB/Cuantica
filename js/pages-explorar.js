@@ -119,7 +119,7 @@
     $$('[data-era]', el).forEach((a) => (a.onclick = (e) => { e.preventDefault(); const t = document.getElementById(a.dataset.era === 'personas' ? 'personas' : 'era-' + a.dataset.era); if (t) t.scrollIntoView({ behavior: 'smooth' }); }));
     const goPqc = $('#goPqc', el);
     if (goPqc) goPqc.onclick = () => {
-      const d = $$('#era-ventaja details.ev', el).filter((x) => x.querySelector('.ev-y').textContent === '2026').pop();
+      const d = $$('#era-ventaja details.ev', el).find((x) => x.querySelector('a[href="#/postcuantica"]'));
       if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     };
     $('#expAll', el).onclick = () => $$('details.ev', el).forEach((d) => (d.open = true));

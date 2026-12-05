@@ -168,11 +168,11 @@
       ['Firma del firmware de los equipos médicos con ECDSA', 1], ['Copias de seguridad cifradas con AES-256', 2], ['Contraseñas de los pacientes guardadas con Argon2id', 2],
     ].map(([p, a]) => ({ p, o: ['Urgente (se puede cosechar hoy)', 'Planificar (firmas, con calendario)', 'No hace falta cambiarlo'], a })) },
     'e13-2': { campos: [['X + Y (años)', 16], ['Años de exposición (X + Y − Z)', 4]],
-      preguntas: [{ p: '¿Tiene un problema el banco?', o: ['Sí: X + Y es mayor que Z', 'No: X es menor que Z', 'No se puede saber'], a: 0 }] },
+      preguntas: [{ p: '¿Tiene un problema el banco?', o: ['No: X es menor que Z', 'Sí: X + Y es mayor que Z', 'No se puede saber'], a: 1 }] },
     'e13-3': { campos: [['Bytes que envía el cliente', 1216], ['Bytes que envía el servidor', 1120], ['Veces más que solo con X25519 (cliente)', 38]] },
     'e13-4': { preguntas: [
-      { p: '¿Qué archivo es más urgente?', o: ['vpn.conf: intercambio de claves clásico que se puede cosechar', 'backup.sh: usa AES-256', 'nginx.conf: menciona X25519'], a: 0 },
-      { p: '¿Por qué nginx.conf sale como OK?', o: ['Porque X25519MLKEM768 es híbrido: hay que romper los dos', 'Porque nginx no cifra nada', 'Porque el escáner no lee archivos .conf'], a: 0 },
+      { p: '¿Qué archivo es más urgente?', o: ['backup.sh: usa AES-256', 'vpn.conf: intercambio de claves clásico que se puede cosechar', 'nginx.conf: menciona X25519'], a: 1 },
+      { p: '¿Por qué nginx.conf sale como OK?', o: ['Porque nginx no cifra nada', 'Porque el escáner no lee archivos .conf', 'Porque X25519MLKEM768 es híbrido: hay que romper los dos'], a: 2 },
       { p: '¿Hace falta un ordenador cuántico para romper MD5 (legacy.js)?', o: ['No: MD5 ya está roto con ordenadores normales', 'Sí: solo Shor lo rompe', 'MD5 es post-cuántico'], a: 0 }] },
     'e13-6': { preguntas: [
       ['RSA-2048', 0], ['ECDSA P-256', 0], ['AES-128', 1], ['AES-256', 2], ['SHA-256', 2],
