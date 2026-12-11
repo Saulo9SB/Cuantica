@@ -217,7 +217,7 @@ N2 = 1_000_000; print("iteraciones de Grover para 10^6:", round(np.pi / 4 * np.s
       },
       {
         id: 'f6', n: 6, t: 'Profundización: elige tu rama', h: 20,
-        para: 'Con las fases 0–5 ya entiendes el curso a fondo. Para investigar o especializarte, elige una o más ramas (unas 20 horas cada una).',
+        para: 'Con las fases 0–5 ya entiendes el curso a fondo. Para investigar o especializarte, elige una o más ramas (unas 25 horas cada una).',
         temas: [
           ['Información cuántica: matriz densidad, traza parcial, canales de Kraus, fidelidad y entropía de von Neumann', 'Ruido, decoherencia y entrelazamiento de estados mixtos', '#/m/9/l/3'],
           ['Corrección de errores: grupo de Pauli, formalismo de estabilizadores, códigos lineales binarios', 'Código de superficie, qubits lógicos y decodificadores', '#/m/9/l/5'],
@@ -258,6 +258,92 @@ print("entropía de von Neumann =", round(-sum(x * np.log2(x) for x in p if x > 
       'Si una fase ya la dominas, haz su autoevaluación: si aciertas las tres preguntas, sáltala sin culpa.',
     ],
   };
+
+  // ------------------------------------------------------------------ Explicaciones fáciles (una por tema, en el mismo orden)
+  // [en sencillo, ejemplo resuelto]. Pensadas para quien empieza desde cero: la curva es más larga, pero sin saltos.
+  const EXP = {
+    f0: [
+      ['Un exponente cuenta cuántas veces multiplicas: 2³ = 2·2·2 = 8. El logaritmo es la pregunta al revés: "¿cuántas veces tuve que multiplicar 2 para llegar a 8?" → log₂ 8 = 3.', '¿Cuántos qubits necesitas para tener al menos un millón de estados? 2¹⁰ = 1 024 y 2²⁰ = 1 048 576. Como log₂(1 000 000) ≈ 19,9, necesitas <b>20 qubits</b>.'],
+      ['Imagina un reloj de radio 1. El coseno dice cuánto se mueve la manecilla hacia la derecha y el seno cuánto sube. Los radianes miden una vuelta completa como 2π (≈ 6,28) en lugar de 360°. Siempre se cumple cos²θ + sen²θ = 1.', 'Un qubit en el ecuador de la esfera de Bloch tiene θ = 90° = π/2. Entonces P(0) = cos²(θ/2) = cos²(45°) = (0,707)² = <b>0,5</b>: sale 0 o 1 la mitad de las veces.'],
+      ['Σ es la instrucción "suma todo esto". El número de abajo dice dónde empiezas y el de arriba dónde terminas. Π es lo mismo, pero multiplicando.', 'Σ (de k = 1 a 3) de k² = 1 + 4 + 9 = <b>14</b>. En cuántica, |ψ⟩ = Σₓ αₓ|x⟩ se lee "una amplitud αₓ por cada cadena de bits x".'],
+      ['XOR (⊕) es "uno u otro, pero no los dos": 0⊕0 = 0, 0⊕1 = 1, 1⊕0 = 1, 1⊕1 = 0. Es como sumar y quedarte solo con si el resultado es par (0) o impar (1).', '101 ⊕ 011 = <b>110</b> (bit a bit). Producto punto módulo 2 de 101 y 111: 1·1 + 0·1 + 1·1 = 2 → par → <b>0</b>.'],
+      ['La notación O grande no mide segundos: mide cómo crece el trabajo cuando el problema crece. O(N) crece al mismo ritmo que N; O(√N) mucho más despacio.', 'Buscar entre 1 000 000 de cajas sin pistas: O(N) ≈ 1 000 000 revisiones. Con Grover, O(√N) ≈ 1 000 (en realidad unas <b>785</b>).'],
+    ],
+    f1: [
+      ['Un número complejo es un punto en un mapa: a pasos a la derecha y b pasos hacia arriba. La i es "un paso hacia arriba" y cumple i² = −1. El conjugado es el reflejo en un espejo horizontal: cambias el signo de b.', '(1 + 2i)(3 − i) = 3 − i + 6i − 2i² = 3 + 5i + 2 = <b>5 + 5i</b>. Su conjugado es 5 − 5i.'],
+      ['En vez de "derecha y arriba", describes el punto con "qué tan lejos está" (módulo r) y "hacia dónde apunta" (ángulo φ): z = r·e^{iφ}.', '1 + i: módulo √(1² + 1²) = √2 y ángulo 45° = π/4, así que 1 + i = √2·e^{iπ/4}. En cuántica, el módulo al cuadrado es la <b>probabilidad</b> y el ángulo es la <b>fase</b>.'],
+      ['e^{iφ} es una flecha de largo 1 que apunta al ángulo φ. Multiplicar por ella es <b>girar</b> sin estirar.', 'e^{iπ/2} = i (cuarto de vuelta) y e^{iπ} = −1 (media vuelta). La compuerta T multiplica la parte |1⟩ por e^{iπ/4}: la gira <b>45°</b> sin cambiar ninguna probabilidad.'],
+      ['Las raíces n-ésimas de la unidad son n flechas que reparten el círculo en partes iguales, como rebanadas de pizza.', 'Las raíces cuartas son 1, i, −1 y −i. Suman <b>0</b> porque se cancelan por parejas. La QFT usa estas flechas para que las amplitudes se cancelen o se refuercen.'],
+    ],
+    f2: [
+      ['Un vector es una lista de números. Una combinación lineal es una receta: "tanto de este ingrediente + tanto de este otro". Una base es un juego de ingredientes con el que puedes preparar cualquier receta.', '(3, 4) = 3·(1, 0) + 4·(0, 1). Un qubit es lo mismo: α|0⟩ + β|1⟩ = α·(1, 0) + β·(0, 1) = <b>(α, β)</b>.'],
+      ['El producto interno mide cuánto se parecen dos vectores: si da 0, son perpendiculares (ortogonales) y no se parecen en nada. La norma es el largo del vector. Con números complejos, el primer vector se conjuga.', '⟨0|1⟩ = 1·0 + 0·1 = <b>0</b>: |0⟩ y |1⟩ son ortogonales. Para un qubit, ⟨ψ|ψ⟩ = |α|² + |β|² debe valer <b>1</b> (las probabilidades suman 100 %).'],
+      ['Una matriz es una máquina: entra un vector y sale otro. Multiplicar matrices es encadenar máquinas, y el orden importa. La daga † es "voltear y reflejar": transponer (filas por columnas) y conjugar.', 'X = [[0, 1], [1, 0]] aplicada a (1, 0) da (0, 1): convierte |0⟩ en <b>|1⟩</b>. La daga de [[1, 2i], [0, 3]] es <b>[[1, 0], [−2i, 3]]</b>.'],
+      ['Unitaria: máquina que no pierde ni crea probabilidad y que siempre se puede deshacer (U†U = I). Hermítica: igual a su propia daga (A† = A); son las que sirven para describir mediciones.', 'H·H = ½[[2, 0], [0, 2]] = I, así que H es <b>unitaria</b> (y su propia inversa). Z = [[1, 0], [0, −1]] es <b>hermítica</b>: sus resultados posibles son +1 y −1.'],
+      ['|ψ⟩ (ket) es un vector columna. ⟨ψ| (bra) es el mismo vector acostado y conjugado. ⟨a|b⟩ (bra por ket) es un número; |a⟩⟨b| (ket por bra) es una matriz.', '|0⟩⟨0| = [[1, 0], [0, 0]]: es un proyector que "se queda solo con la parte 0". La probabilidad de medir 0 es ⟨ψ|0⟩⟨0|ψ⟩ = <b>|α|²</b>.'],
+      ['Cambiar de base es describir lo mismo con otros ingredientes, como dar una dirección con "norte y este" o con "noreste y noroeste".', '|0⟩ = (|+⟩ + |−⟩)/√2. Por eso, si mides |0⟩ en la base X, sale + o − al <b>50 %</b>. La compuerta H es la máquina que traduce entre las bases Z y X.'],
+    ],
+    f3: [
+      ['Un vector propio es una dirección que la máquina no gira: solo la estira, la encoge o la voltea. El valor propio dice cuánto.', 'X|+⟩ = |+⟩ (valor propio <b>+1</b>) y X|−⟩ = −|−⟩ (valor propio <b>−1</b>). Para encontrarlos a mano: det(X − λI) = λ² − 1 = 0 → λ = ±1.'],
+      ['Cualquier observable se puede escribir como una suma de "resultado × proyector", una por cada resultado posible. Así se ve de un vistazo qué puede salir y en qué estado queda el qubit.', 'Z = (+1)|0⟩⟨0| + (−1)|1⟩⟨1|. Del mismo modo, X = |+⟩⟨+| − |−⟩⟨−|.'],
+      ['Igual que e^{iφ} gira un número, e^{−iθA/2} gira un qubit alrededor del eje A. Si A² = I (como en X, Y, Z) hay un atajo: e^{−iθA/2} = cos(θ/2)·I − i·sen(θ/2)·A.', 'RX(π) = cos(π/2)·I − i·sen(π/2)·X = <b>−iX</b>: es una compuerta X con una fase global que no se nota.'],
+      ['La traza suma la diagonal. El determinante dice si la máquina se puede deshacer (≠ 0). El conmutador [A, B] = AB − BA pregunta "¿importa el orden?": si da 0, no importa.', 'Tr(Z) = 1 + (−1) = <b>0</b>. [X, Z] = −2iY ≠ 0: medir X y luego Z no es lo mismo que al revés.'],
+      ['I, X, Y y Z son como los colores primarios: mezclándolos sale cualquier matriz 2×2. Por eso se habla de "cadenas de Pauli" para describir operadores de muchos qubits.', '[[a, b], [b, d]] = ((a + d)/2)·I + b·X + ((a − d)/2)·Z. Por ejemplo, [[3, 1], [1, 1]] = <b>2I + X + Z</b>. Así se escriben los hamiltonianos en VQE.'],
+    ],
+    f4: [
+      ['Para juntar dos qubits multiplicas "cada número del primero por cada número del segundo": de 2 + 2 números salen 2 × 2 = 4. Con n qubits salen 2ⁿ.', '|0⟩ ⊗ |1⟩ = (1, 0) ⊗ (0, 1) = (1·0, 1·1, 0·0, 0·1) = <b>(0, 1, 0, 0) = |01⟩</b>. Con matrices, I ⊗ H aplica H solo al segundo qubit.'],
+      ['Separable: puedes describir cada qubit por su cuenta. Entrelazado: solo tiene sentido describirlos juntos; lo que le pasa a uno está ligado al otro.', 'Pon las 4 amplitudes en un cuadrito [[a₀₀, a₀₁], [a₁₀, a₁₁]]. Es separable solo si a₀₀·a₁₁ = a₀₁·a₁₀. En el estado de Bell: (1/√2)(1/√2) = ½ ≠ 0·0 → <b>entrelazado</b>.'],
+      ['CNOT significa "si el primero es 1, voltea el segundo". Como matriz 4×4, deja igual |00⟩ y |01⟩ e intercambia |10⟩ con |11⟩.', 'CNOT = |0⟩⟨0| ⊗ I + |1⟩⟨1| ⊗ X. Aplicada a (|0⟩ + |1⟩)/√2 ⊗ |0⟩ da <b>(|00⟩ + |11⟩)/√2</b>: el estado de Bell.'],
+      ['El valor esperado es el promedio que verías si repitieras el experimento muchísimas veces. La varianza dice cuánto se alejan los resultados de ese promedio.', 'Si P(0) = 0,8 y P(1) = 0,2, el valor esperado de Z es (+1)(0,8) + (−1)(0,2) = <b>0,6</b>.'],
+      ['Con pocas repeticiones (shots) el resultado "baila" mucho. Para reducir el error a la mitad necesitas cuatro veces más shots (el error baja como 1/√shots).', 'Con p = 0,5: 100 shots dan un error típico de √(0,25/100) = <b>0,05</b> (±5 %); 10 000 shots, <b>0,005</b> (±0,5 %).'],
+    ],
+    f5: [
+      ['"Mod" es la aritmética del reloj: en un reloj de 12 horas, 10 + 5 = 3. El máximo común divisor (mcd) es el número más grande que divide a dos números; el algoritmo de Euclides lo encuentra dividiendo y quedándose con el residuo.', 'mcd(15, 9): 15 = 1·9 + 6; 9 = 1·6 + 3; 6 = 2·3 + 0 → mcd = <b>3</b>.'],
+      ['Si en un reloj de N horas vas multiplicando por a, tarde o temprano vuelves a 1. El número de pasos que tardas es el orden r: el "ritmo" que Shor busca.', '7 mod 15: 7 → 49 mod 15 = 4 → 28 mod 15 = 13 → 91 mod 15 = 1. Orden <b>r = 4</b>. Entonces mcd(7² − 1, 15) = mcd(48, 15) = 3 y mcd(7² + 1, 15) = mcd(50, 15) = 5: <b>15 = 3 × 5</b>.'],
+      ['Las fracciones continuas son la mejor forma de adivinar la fracción sencilla que se esconde detrás de un número decimal.', '0,75 = 1 / (1 + 1/3) = <b>3/4</b>. Si la QFT mide un valor cercano a 0,75, el periodo probable es <b>4</b>.'],
+      ['La transformada de Fourier separa una señal en sus ritmos, como el ecualizador de un estéreo que te dice qué notas suenan. La QFT hace eso con las amplitudes y revela el periodo.', 'La lista (1, 0, 0, 0, 1, 0, 0, 0) se repite cada 4 posiciones. Su transformada solo tiene picos en las posiciones múltiplo de 8/4 = 2: <b>0, 2, 4 y 6</b>.'],
+      ['Es resolver ecuaciones donde 1 + 1 = 0 (solo existen 0 y 1). El algoritmo de Simon te da ecuaciones de este tipo y con ellas descubres el secreto s.', 'Simon devuelve y = 110 e y = 011 (con 3 bits). s = 111 cumple ambas: 1+1+0 = 0 y 0+1+1 = 0 (módulo 2). Secreto: <b>s = 111</b>.'],
+      ['Cada paso de Grover son dos reflejos en un espejo, y dos reflejos equivalen a un giro. Vas girando poco a poco hacia la respuesta correcta; si giras de más, te pasas.', 'Con N = 4: sen θ = 1/√4 = ½ → θ = 30°. Empiezas a 30° y cada paso gira 60°: tras <b>un solo paso</b> estás a 90°, sobre la respuesta, con 100 % de probabilidad.'],
+    ],
+    f6: [
+      ['La matriz densidad describe un qubit cuando no sabes del todo cómo está (por ruido, o porque está entrelazado con otro). La traza parcial es "mirar solo tu parte" de un sistema compartido.', 'La mitad de un par de Bell es ρ = I/2: para Alice parece una moneda al aire, aunque el par completo está en un estado perfecto. Su entropía es <b>1 bit</b>.'],
+      ['En vez de describir el estado, describes las preguntas a las que siempre responde "sí" (+1). Si una de esas preguntas empieza a responder "no", detectas un error sin mirar los datos.', 'Código de repetición |000⟩/|111⟩: Z₁Z₂ y Z₂Z₃ valen +1. Si un error voltea el qubit 2, <b>ambos dan −1</b> → sabes que fue el qubit 2 y lo corriges.'],
+      ['Entrenar un circuito es ajustar perillas (ángulos) para que una cuenta baje, como bajar una montaña con los ojos vendados siguiendo la pendiente. El gradiente es esa pendiente.', 'Si ⟨Z⟩(θ) = cos θ, la regla de desplazamiento da [cos(θ + π/2) − cos(θ − π/2)]/2 = (−sen θ − sen θ)/2 = <b>−sen θ</b>: justo la derivada.'],
+      ['Un retículo es una cuadrícula infinita de puntos en muchas dimensiones. Si a un punto le sumas un poco de ruido, encontrar el punto original es dificilísimo, incluso para un ordenador cuántico (hasta donde se sabe).', 'LWE de juguete: te doy b = a·s + e (mod 17) con un ruido e pequeño (−1, 0 o 1). Sin ruido, despejar s sería fácil; con ruido y cientos de dimensiones, nadie sabe hacerlo rápido. Es la base de <b>ML-KEM</b>.'],
+      ['Las clases de complejidad son "cajones" de problemas según lo difíciles que son. BQP es el cajón de lo que un ordenador cuántico resuelve rápido.', 'Factorizar está en BQP (gracias a Shor), pero no se cree que sea de los problemas más difíciles de NP. Por eso un ordenador cuántico <b>no</b> resuelve "todo" rápido.'],
+    ],
+  };
+  const SIMPLE = {
+    f0: 'Aprender a contar, dar vueltas y entender por qué cada qubit nuevo <b>duplica</b> lo que puedes describir.',
+    f1: 'Números con flechita: no solo dicen "cuánto", también "hacia dónde". Cuando dos flechas apuntan al revés, se borran: eso es la <b>interferencia</b>.',
+    f2: 'Un qubit es una <b>cajita</b> con dos compartimentos y las compuertas son <b>máquinas</b> que reacomodan lo de adentro (y siempre se pueden deshacer).',
+    f3: 'Lo que una máquina deja "en su sitio" (los vectores propios) te dice <b>qué puede salir</b> al medir.',
+    f4: 'Juntar cajitas: a veces quedan unidas con <b>pegamento mágico</b> (entrelazadas). Y como medir es azar, hay que repetir muchas veces.',
+    f5: 'Los trucos de magia: Shor encuentra el <b>ritmo</b> de una canción para romper candados y Grover encuentra lo escondido <b>girando</b> poco a poco.',
+    f6: 'Elegir tu especialidad: ruido, corrección de errores, inteligencia artificial cuántica, candados post-cuánticos o los límites de lo posible.',
+  };
+  const HORAS = { f0: 12, f1: 10, f2: 28, f3: 18, f4: 16, f5: 22, f6: 25 };
+  QC.mathPlan.fases.forEach((f) => { f.explica = EXP[f.id] || []; f.simple = SIMPLE[f.id] || ''; f.h = HORAS[f.id] || f.h; });
+
+  // Cómo se leen los símbolos (para no atascarse en la notación)
+  QC.mathPlan.simbolos = [
+    ['|ψ⟩', '"ket psi"', 'Un estado: un vector columna', '|0⟩ = (1, 0)'],
+    ['⟨ψ|', '"bra psi"', 'El mismo vector, acostado y conjugado', '⟨0| = (1  0)'],
+    ['⟨φ|ψ⟩', '"bra-ket" o producto interno', 'Cuánto se parecen: da un número', '⟨0|1⟩ = 0'],
+    ['|φ⟩⟨ψ|', 'producto exterior', 'Da una matriz (p. ej. un proyector)', '|0⟩⟨0| = [[1,0],[0,0]]'],
+    ['|α|²', '"módulo de alfa al cuadrado"', 'Probabilidad de un resultado', '|1/√2|² = ½'],
+    ['z̄ o z*', '"conjugado de z"', 'Cambia el signo de la parte imaginaria', '3 + 2i → 3 − 2i'],
+    ['U†', '"U daga"', 'Transpuesta conjugada; deshace una compuerta unitaria', 'U†U = I'],
+    ['⊗', '"tensor" o "producto tensorial"', 'Juntar sistemas (qubits)', '|0⟩ ⊗ |1⟩ = |01⟩'],
+    ['⊕', '"XOR" o "suma módulo 2"', 'Uno u otro, pero no los dos', '1 ⊕ 1 = 0'],
+    ['Σ', '"sumatoria"', 'Suma todos los términos', 'Σ k (k = 1..3) = 6'],
+    ['e^{iφ}', '"e a la i fi"', 'Un giro de ángulo φ', 'e^{iπ} = −1'],
+    ['a mod N', '"a módulo N"', 'El residuo de dividir a entre N', '17 mod 5 = 2'],
+    ['mcd(a, b)', '"máximo común divisor"', 'El mayor número que divide a ambos', 'mcd(12, 18) = 6'],
+    ['Tr(A)', '"traza de A"', 'Suma de la diagonal', 'Tr(Z) = 0'],
+    ['[A, B]', '"conmutador de A y B"', 'AB − BA: ¿importa el orden?', '[X, Z] = −2iY'],
+    ['O(f(N))', '"del orden de"', 'Cómo crece el trabajo con N', 'Grover: O(√N)'],
+  ];
 
   // Enlace al plan al final de las lecciones de "matemáticas mínimas" del módulo 1
   const m1 = (QC.modules || []).find((m) => m.id === 1);

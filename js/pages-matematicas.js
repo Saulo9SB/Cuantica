@@ -30,6 +30,14 @@
           <div id="mpResumen" class="mp-resumen"></div>
           <p class="small muted" style="margin:8px 0 0">¿No sabes por dónde empezar? Haz la <a href="#/nivel">prueba de nivel</a> o la autoevaluación de cada fase: si aciertas sus tres preguntas, sáltala.</p></div>
       </div>
+      <details class="card mp-simb" style="margin-top:16px"><summary><b>🔤 Antes de empezar: cómo se leen los símbolos</b> <span class="small muted">(vuelve aquí cuando te atores con una fórmula)</span></summary>
+        <div class="table-wrap"><table><tr><th scope="col">Símbolo</th><th scope="col">Se lee</th><th scope="col">Qué significa</th><th scope="col">Ejemplo</th></tr>
+        ${(M.simbolos || []).map(([s, l, q, e]) => `<tr><td class="mp-sym">${esc(s)}</td><td>${esc(l)}</td><td>${esc(q)}</td><td><code>${esc(e)}</code></td></tr>`).join('')}</table></div></details>
+      <div class="card" style="margin-top:16px"><h3 style="margin-top:0">🧭 Cómo usar este plan</h3>
+        <ol class="small" style="margin:0;padding-left:20px"><li>Lee la <b>idea en una frase</b> de la fase para saber a dónde vas.</li>
+        <li>Abre cada tema: primero la explicación <b>en sencillo</b>, luego el <b>ejemplo resuelto</b>; repítelo tú en papel sin mirar.</li>
+        <li>Profundiza con los <b>recursos</b> y haz la <b>práctica</b> del curso.</li>
+        <li>Comprueba con el <b>código de Python</b> y termina con la <b>autoevaluación</b>. Marca el tema solo cuando puedas explicarlo con tus palabras.</li></ol></div>
       <div class="card" style="margin-top:16px"><h3 style="margin-top:0">📅 Tu calendario</h3><div id="mpCal"></div>
         <div class="mp-bar" aria-hidden="true"><div id="mpBarFill"></div></div><p class="small muted" id="mpBarTxt" style="margin:6px 0 0"></p></div>
       <div id="mpFases"></div>
@@ -43,9 +51,17 @@
         <div class="mp-fase-head"><span class="mp-num">${f.n}</span><div><h2>${esc(f.t)}</h2>
           <div class="small muted"><span class="mp-sem" data-f="${f.id}"></span> · ~${f.h} h · <span class="mp-cnt" data-f="${f.id}"></span></div></div>
           <span class="mp-tag" data-f="${f.id}"></span></div>
+        ${f.simple ? `<p class="mp-simple">🧸 <b>La idea en una frase:</b> ${f.simple}</p>` : ''}
         <p>${f.para}</p>
-        <div class="table-wrap"><table class="mp-temas"><tr><th scope="col"><span class="sr-only">Hecho</span>✓</th><th scope="col">Tema</th><th scope="col">Para qué sirve en cuántica</th><th scope="col">Lección</th></tr>
-          ${f.temas.map(([t, p, h], i) => `<tr><td><input type="checkbox" class="mp-chk" data-k="${f.id}-${i}" aria-label="Marcar como estudiado: ${esc(t)}"></td><td>${esc(t)}</td><td class="small">${esc(p)}</td><td><a href="${h}">Ver →</a></td></tr>`).join('')}</table></div>
+        <div class="mp-temas">${f.temas.map(([t, p, h], i) => {
+          const [facil, ej] = (f.explica || [])[i] || ['', ''];
+          return `<div class="mp-tema"><input type="checkbox" class="mp-chk" data-k="${f.id}-${i}" aria-label="Marcar como estudiado: ${esc(t)}">
+            <details><summary><span class="mp-tnum">${f.n}.${i + 1}</span> ${esc(t)}</summary><div class="mp-exp">
+              ${facil ? `<p>🧸 <b>En sencillo:</b> ${facil}</p>` : ''}
+              ${ej ? `<p class="mp-ej">✏️ <b>Ejemplo resuelto:</b> ${ej}</p>` : ''}
+              <p class="small">🔭 <b>Para qué sirve en cuántica:</b> ${esc(p)} · <a href="${h}">Ver la lección →</a></p>
+            </div></details></div>`;
+        }).join('')}</div>
         <div class="grid g2" style="margin-top:12px">
           <div><h3>📖 Recursos gratuitos</h3><ul class="small">${f.recursos.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a></li>`).join('')}</ul>
             <p class="small"><b>Practica:</b> <a href="${f.practica[0]}">${esc(f.practica[1])}</a></p></div>

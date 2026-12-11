@@ -748,3 +748,14 @@ tr.hl td { background: rgba(139, 92, 246, 0.14); }
 .mp-det { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; }
 .mp-det > summary { cursor: pointer; font-weight: 700; }
 .mp-det ol { padding-left: 20px; } .mp-det li p { margin: 6px 0 2px; }
+.mp-simple { padding: 10px 14px; border-radius: 12px; background: var(--grad-soft); margin: 10px 0; }
+.mp-temas { display: grid; gap: 8px; margin-top: 10px; }
+.mp-tema { display: flex; gap: 10px; align-items: flex-start; }
+.mp-tema .mp-chk { margin-top: 12px; flex: none; }
+.mp-tema details { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; background: var(--panel-2); }
+.mp-tema summary { cursor: pointer; font-weight: 600; }
+.mp-tnum { font-family: var(--mono); color: var(--accent-2); margin-right: 4px; }
+.mp-exp p { margin: 8px 0; }
+.mp-ej { padding: 8px 12px; border-left: 3px solid var(--accent-2); background: var(--panel); border-radius: 0 10px 10px 0; }
+.mp-simb > summary { cursor: pointer; }
+.mp-sym { font-family: var(--mono); font-size: 1.05rem; white-space: nowrap; }
