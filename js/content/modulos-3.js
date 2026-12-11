@@ -369,6 +369,7 @@ ${box('tip', 'Antes de gastar minutos de QPU', 'Valida tu circuito en un simulad
       {
         id: '12-3', title: 'Ruta de estudio y libros recomendados', en: 'Study roadmap & books', minutes: 10, tags: 'libros ruta estudio cursos',
         html: () => `
+${box('tip', '¿Te falta base matemática?', 'Sigue el <a href="#/matematicas">plan de matemáticas para la cuántica</a>: fases de complejos a álgebra lineal, producto tensorial, teoría de números y más, con calendario según tus horas, recursos gratuitos y autoevaluación.')}
 <h2>Ruta sugerida (6–12 meses)</h2>
 <table><tr><th>Fase</th><th>Duración</th><th>Objetivo</th></tr>
 <tr><td>1. Fundamentos</td><td>1 mes</td><td>Módulos 1–4 de este curso + álgebra lineal (3Blue1Brown "Essence of Linear Algebra")</td></tr>

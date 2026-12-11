@@ -417,6 +417,10 @@
     (QC.glossary || []).forEach((g) => idx.push({ t: `📚 ${g.es} (${g.en})`, h: `#/glosario?q=${encodeURIComponent(g.es)}`, k: norm(g.es + ' ' + g.en) }));
     if (QC.pqc) idx.push({ t: '🛡️ Criptografía post-cuántica, explicada (noticia de diciembre de 2026)', h: '#/postcuantica',
       k: norm('criptografia post-cuantica pqc noticia anthropic nsa contraseñas descifrar ml-kem ml-dsa x25519mlkem768 tls https signal imessage ssh lwe reticulos retículos hibrido seguridad cifrado encriptacion') });
+    if (QC.mathPlan) {
+      idx.push({ t: '🧮 Plan de matemáticas para la cuántica', h: '#/matematicas', k: norm('plan matematicas algebra lineal complejos estudiar profundidad calculo probabilidad') });
+      QC.mathPlan.fases.forEach((f) => f.temas.forEach(([t]) => idx.push({ t: `🧮 ${t}`, h: '#/matematicas', k: norm('matematicas ' + t) })));
+    }
     if (QC.novedades) {
       idx.push({ t: '📰 Novedades 2026: lo más importante del año', h: '#/novedades', k: norm('novedades noticias 2026 actualidad ultimas recientes hoy') });
       QC.novedades.items.forEach((n) => idx.push({ t: `📰 ${n.titulo}`, h: '#/novedades', k: norm(n.titulo + ' ' + n.que.replace(/<[^>]+>/g, '')) }));

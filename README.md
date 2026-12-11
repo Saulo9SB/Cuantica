@@ -38,6 +38,7 @@ python -m http.server 8000
 | 🛡️ Criptografía post-cuántica, explicada | Página `#/postcuantica`: la noticia de diciembre de 2026 (artículos de Anthropic, aviso de la NSA y declaración conjunta de ocho empresas) separando rumores de hechos, por qué **no** significa que hoy se descifren contraseñas, mitos y realidad, qué es "post-cuántico", qué pieza del cifrado cambia y cuál no, estándares y tamaños medidos, cómo se ve en 10 tipos de apps y páginas (HTTPS, mensajería, SSH, banca, certificados, contraseñas, passkeys, firmware, VPN, discos), código probado (OpenSSL, nginx, SSH y Python con ML-KEM, ML-DSA, híbrido X25519 + ML-KEM + AES y hash de contraseñas), un **cifrado de retículos de juguete (LWE)** para cifrar, descifrar y atacar (Gauss y fuerza bruta), qué hacer según tu perfil, calendario y fuentes |
 | 📐 Manual de compuertas | De cero a profesional en 6 pestañas: qué es una compuerta, 15 fichas de 1 qubit y 10 de varios qubits (explicación simple, analogía, matriz, Bloch, tabla de verdad, probador interactivo, errores típicos, código en Qiskit/QASM/Cirq/PennyLane), medición y control, 17 identidades verificadas en vivo, Clifford + T, compuertas nativas y chuleta imprimible |
 | 📚 Glosario | 120 términos español/inglés, cada uno explicado **en simple** y **técnico**, 9 categorías, índice A–Z y tarjetas de repaso |
+| 🧮 Plan de matemáticas | Ruta para dominar las matemáticas de la cuántica **en profundidad** (más allá del módulo 1): 7 fases (bases, complejos, álgebra lineal I y II, producto tensorial y probabilidad, matemáticas de los algoritmos y ramas de especialización), cada tema con para qué sirve en cuántica y la lección que lo usa, recursos gratuitos (Khan Academy, 3Blue1Brown, MIT 18.06, cursos de Watrous/IBM…), código NumPy probado y autoevaluación. Calendario según tu objetivo y horas por semana; el avance se guarda en el navegador |
 | 📰 Novedades 2026 | 12 noticias del año explicadas con el curso (qué pasó, por qué importa, qué mirar con lupa y qué lección lo explica), filtrables por tema; gráfica de cuántos qubits hacen falta para romper RSA-2048 (2012→2026) y mini test de 5 preguntas. Revisado el 4-dic-2026 |
 | 🕰️ Historia | 6 etapas y 44 hitos desplegables (qué pasó y por qué importa hoy) y 44 personas filtrables por área. Caja "En las noticias" con la alarma post-cuántica de diciembre de 2026 y su hito en la línea de tiempo |
 | 🌐 Aplicaciones | 9 áreas explicadas a fondo: el problema, por qué lo clásico no basta, qué aporta lo cuántico, ejemplos reales, mito frente a realidad y madurez; "¿me afecta?" según tu perfil y cómo leer noticias |
@@ -86,6 +87,7 @@ Probados con Qiskit 2.6.3, qiskit-aer 0.17 y PennyLane, sin avisos de obsolescen
 
 ```text
 index.html            Shell de la aplicación (SPA con rutas por hash: #/m/1/l/2, #/lab/compositor…)
+js/content/plan-matematicas.js  Fases, temas y recursos del plan de matemáticas (#/matematicas)
 sw.js                 Service worker: caché sin conexión (stale-while-revalidate). Si agregas archivos,
                       añádelos a ASSETS y sube la versión de CACHE
 manifest.webmanifest  Datos de la app instalable · icon.svg: icono
