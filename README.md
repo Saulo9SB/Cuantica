@@ -19,7 +19,7 @@ python -m http.server 8000
 
 | Sección | Contenido |
 | --- | --- |
-| 🗺️ Ruta de aprendizaje | 13 módulos, 78 lecciones con analogías, fórmulas, diagramas, código Qiskit/QASM y una pregunta de comprobación en cada lección. Cada lección empieza con un resumen **⚡ En 30 segundos** (idea en lenguaje simple + 3 ideas clave) |
+| 🗺️ Ruta de aprendizaje | Ordenada por etapas: **Básico → Intermedio → Avanzado → Profesional**, con las fases del plan de matemáticas, los laboratorios y los tests intercalados en el momento justo, el avance de cada paso, "tu siguiente paso" y un aviso al terminar cada tramo de lecciones. 13 módulos, 78 lecciones con analogías, fórmulas, diagramas, código Qiskit/QASM y una pregunta de comprobación en cada lección. Cada lección empieza con un resumen **⚡ En 30 segundos** (idea en lenguaje simple + 3 ideas clave) |
 | ⚛️ Compositor de circuitos | Arrastrar y soltar hasta 5 qubits, controles múltiples, SWAP, medición, vector de estado, fases, esferas de Bloch, *shots*, exportar a Qiskit/OpenQASM y compartir por URL. Pestaña **Paso a paso** (estado tras cada columna, con aviso de entrelazamiento) y pestaña **Matriz U** (matriz unitaria del circuito completo, hasta 3 qubits) |
 | 🛡️ Ciberseguridad cuántica (módulo 13) | Ruta por niveles, solo sobre lo que cambia por la computación cuántica: **Nivel 0** desde cero (qué rompen Shor y Grover), **Nivel 1** los nuevos algoritmos (ML-KEM, ML-DSA, SLH-DSA, híbridos), **Nivel 2** cómo lo hicieron Google, Cloudflare, Apple, Signal, AWS, Microsoft, Meta, OpenSSH y la banca + recetas para agregarlo a sistemas modernos (nginx/OpenSSL 3.5, .NET 10, Java, Go, Python, JavaScript, SSH, AWS KMS, VPN), **Nivel 3** agilidad criptográfica, PKI post-cuántica (Merkle Tree Certificates), firmware y rendimiento, y **Carrera**. Código de Python, Go, Java y JavaScript probado |
 | ⌨️ Editor OpenQASM | Ejecuta OpenQASM 2.0 real (measure, reset, if, broadcast, parámetros con `pi`) |
@@ -87,6 +87,7 @@ Probados con Qiskit 2.6.3, qiskit-aer 0.17 y PennyLane, sin avisos de obsolescen
 
 ```text
 index.html            Shell de la aplicación (SPA con rutas por hash: #/m/1/l/2, #/lab/compositor…)
+js/content/ruta.js    Orden de la ruta por etapas (básico → intermedio → avanzado → profesional)
 js/content/plan-matematicas.js  Fases, temas y recursos del plan de matemáticas (#/matematicas)
 sw.js                 Service worker: caché sin conexión (stale-while-revalidate). Si agregas archivos,
                       añádelos a ASSETS y sube la versión de CACHE

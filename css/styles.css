@@ -759,3 +759,30 @@ tr.hl td { background: rgba(139, 92, 246, 0.14); }
 .mp-ej { padding: 8px 12px; border-left: 3px solid var(--accent-2); background: var(--panel); border-radius: 0 10px 10px 0; }
 .mp-simb > summary { cursor: pointer; }
 .mp-sym { font-family: var(--mono); font-size: 1.05rem; white-space: nowrap; }
+
+/* ---------- Ruta por etapas ---------- */
+.ruta-next { display: flex; gap: 14px; align-items: center; margin: 14px 0; border: 1px solid var(--accent-2); background: var(--grad-soft); color: inherit; }
+.ruta-next:hover { text-decoration: none; }
+.ruta-next-ico { font-size: 2rem; flex: none; }
+.ruta-mapa { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 14px 0; counter-reset: none; }
+.ruta-mapa li { display: flex; align-items: center; gap: 6px; }
+.ruta-mapa li:not(:last-child)::after { content: '→'; color: var(--muted); }
+.ruta-mapa a { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); font-weight: 600; text-decoration: none; }
+.ruta-etapa { margin-top: 18px; border-top-width: 4px; }
+.ruta-basico { border-top-color: #22c55e; } .ruta-intermedio { border-top-color: #f59e0b; } .ruta-avanzado { border-top-color: #ef4444; } .ruta-pro { border-top-color: #8b5cf6; }
+.ruta-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; }
+.ruta-head h2 { margin: 0; font-size: 1.25rem; }
+.ruta-meta { margin: 12px 0 6px; }
+.ruta-pasos { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.ruta-paso { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); }
+.ruta-paso.actual { border-color: var(--accent-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 35%, transparent); }
+.ruta-paso.opc { border-style: dashed; }
+.ruta-estado { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; background: var(--panel); border: 1px solid var(--border); }
+.ruta-paso.hecho .ruta-estado { background: var(--green, #22c55e); color: #fff; border-color: transparent; }
+.ruta-paso-main { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: flex-start; color: inherit; text-decoration: none; }
+.ruta-paso-main:hover b { text-decoration: underline; }
+.ruta-paso-main > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.ruta-ico { font-size: 1.3rem; flex: none; }
+.ruta-por { color: var(--text); }
+.content li a.ruta-paso-main, .content .ruta-mapa li a, .content a.ruta-next { text-decoration: none; }
+.ruta-tit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

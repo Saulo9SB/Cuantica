@@ -197,7 +197,7 @@
   function moduleCard(m) {
     const done = m.lessons.filter((l) => P.lessons[l.id]).length;
     const pct = Math.round((done / m.lessons.length) * 100);
-    const lvl = ['', 'Básico', 'Intermedio', 'Avanzado'][m.level];
+    const lvl = m.levelLabel || ['', 'Básico', 'Intermedio', 'Avanzado'][m.level];
     const rec = P.placement && P.placement.start === m.id;
     return `<a class="card module-card${rec ? ' recommended' : ''}" href="#/m/${m.id}">
       <div class="row"><div class="module-num">${m.icon || m.id}</div><div class="spacer"></div>${rec ? '<span class="tag rec-tag">🧭 Empieza aquí</span>' : ''}<span class="tag lv${m.level}">${lvl}</span></div>
@@ -214,6 +214,7 @@
   }
 
   function pageModules(el) {
+    if (QC.renderRuta && QC.ruta) return QC.renderRuta(el, moduleCard);
     el.innerHTML = `<h1>Ruta de aprendizaje</h1>
       <p class="muted">${QC.modules.length} módulos que van de lo más básico a lo más avanzado. Puedes seguirlos en orden (recomendado) o saltar al tema que te interese.</p>
       <div class="card cta-card" style="margin-bottom:16px"><span class="cta-ico">🧭</span><span>${P.placement
@@ -252,6 +253,7 @@
       <article class="lesson-body">${html}</article>
       ${l.check ? quickHTML(l) : ''}
       <div class="row" style="margin-top:24px"><button class="btn ${P.lessons[l.id] ? '' : 'btn-primary'}" id="markDone">${P.lessons[l.id] ? '✓ Lección completada' : 'Marcar como completada (+10 XP)'}</button></div>
+      ${(() => { const s = QC.rutaSiguiente && QC.rutaSiguiente(l.id); return s ? `<a class="card ruta-next" style="margin-top:20px" href="${s.href}"><span class="ruta-next-ico">${s.ico}</span><span><span class="small muted">🧭 ${s.etapa ? `¡Pasas a la siguiente etapa! ${esc(s.etapa)}` : 'Siguiente paso en la ruta'}</span><br><b>${esc(s.t)}</b><br><span class="small muted">${esc(s.por)}</span></span></a>` : ''; })()}
       <nav class="lesson-nav">
         ${prev ? `<a class="btn" href="#/m/${prev.m.id}/l/${prev.idx + 1}">← ${esc(prev.title)}</a>` : '<span></span>'}
         ${next ? `<a class="btn btn-primary" href="#/m/${next.m.id}/l/${next.idx + 1}">${esc(next.title)} →</a>` : `<a class="btn btn-primary" href="#/test/${m.id}">Hacer el test →</a>`}
